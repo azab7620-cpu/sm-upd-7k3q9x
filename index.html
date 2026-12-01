@@ -1,7 +1,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' data: blob: https: https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://www.google.com https://www.recaptcha.net; frame-src 'self' https://*.firebaseapp.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'; form-action 'self';">
 <title>Soul Manga</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<script>var APP_VER=2612011800;</script>
+<script>var APP_VER=2612011900;</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap">
 <style>
@@ -745,7 +745,7 @@ var V={
   return topbar('مكتبتي')+(f.length?'<div class="grid">'+f.map(card).join('')+'</div>':empty('مكتبتك فاضية. افتح أي عمل واضغط "أضف للمكتبة".'))},
  more:function(){
   var s=me(),nm='';
-  return topbar('المزيد')+(!s?'<div class="set"><div class="r"><span>أنت داخل كزائر. سجّل عشان تنزّل الفصول.</span><button class="btn" data-go="login">دخول</button></div></div>':'<div class="set"><div class="r"><span class="mav">'+ic('user')+avImg(s.photo)+'</span><span style="min-width:0;overflow-wrap:anywhere;font-weight:700;flex:1;margin-inline:10px">'+esc(s.name||s.email.split('@')[0])+'</span><span class="badge">'+(isAdmin()?'أدمن':(isVip()?'VIP':'مستخدم'))+'</span></div><div class="r"><span>صورة الحساب</span><span style="display:flex;gap:8px"><label class="btn alt" style="cursor:pointer">تغيير<input type="file" id="picin" accept="image/*" hidden></label>'+(sg('pic:'+s.uid,'')?'<button class="btn alt" data-act="picreset">صورة جوجل</button>':'')+'</span></div><div class="r"><span>تسجيل الخروج</span><button class="btn alt" data-act="logout">خروج</button></div></div>')
+  return topbar('المزيد')+(!s?'<div class="set"><div class="r"><span>أنت داخل كزائر. سجّل عشان تنزّل الفصول.</span><button class="btn" data-go="login">دخول</button></div></div>':'<div class="set"><div class="r"><span class="mav">'+ic('user')+avImg(s.photo)+'</span><span style="min-width:0;overflow-wrap:anywhere;font-weight:700;flex:1;margin-inline:10px">'+esc(s.name||s.email.split('@')[0])+'</span><span class="badge">'+(isAdmin()?'أدمن':(isVip()?'VIP':'مستخدم'))+'</span></div><div class="r"><span>صورة الحساب</span><span style="display:flex;gap:8px"><label class="btn alt" style="cursor:pointer">تغيير<input type="file" id="picin" accept="image/*" hidden></label>'+(sg('pic:'+s.uid,'')?'<button class="btn alt" data-act="picreset">صورة جوجل</button>':'')+'</span></div>'+linkRow()+'<div class="r"><span>تسجيل الخروج</span><button class="btn alt" data-act="logout">خروج</button></div></div>')
    +(isAdmin()?'<div class="list" style="margin-bottom:10px"><a class="item" style="text-decoration:none;color:inherit;grid-template-columns:28px 1fr" href="#admin">'+ic('gear').replace('<svg','<svg style="width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2"')+'<b>إدارة الأعمال والفصول</b></a><a class="item" style="text-decoration:none;color:inherit;grid-template-columns:28px 1fr" href="#admin-users">'+ic('heart').replace('<svg','<svg style="width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2"')+'<b>المستخدمين</b></a></div>':'')
    +'<div class="list"><a class="item" style="text-decoration:none;color:inherit;grid-template-columns:28px 1fr" href="#history">'+ic('clock').replace('<svg','<svg style="width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2"')+'<b>سجل القراءة</b></a>'
    +'<a class="item" style="text-decoration:none;color:inherit;grid-template-columns:28px 1fr" href="#downloads">'+ic('dl').replace('<svg','<svg style="width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2"')+'<b>التحميلات</b></a>'
@@ -879,6 +879,27 @@ function loginView(){
    +(reg?'<label class="fld"><input id="pw2" type="password" dir="ltr" autocomplete="new-password" placeholder="تأكيد كلمة المرور" aria-label="تأكيد كلمة المرور" required></label>':'<p style="text-align:start;margin:-4px 0 14px"><button class="lnk" type="button" data-act="forgot">نسيت كلمة المرور؟</button></p>')
    +'<p class="err" id="err" role="alert"'+(authOk?' style="color:var(--accent);font-weight:700"':'')+'>'+esc(authMsg)+'</p><button class="btn mainb" type="submit">'+(reg?'إنشاء الحساب':'تسجيل الدخول')+'</button></form>')
    +'<p style="margin-top:6px"><a href="#home" style="color:var(--muted);font-weight:600">متابعة كزائر (قراءة بس)</a></p></div>'}
+/* ربط جوجل بحساب الأدمن الحالي: بعدها تسجّل بجوجل عادي وتدخل بنفس الـ UID (فتفضل أدمن) */
+function hasGoogleLink(){var u=FB.on&&FB.auth.currentUser;return !!(u&&(u.providerData||[]).some(function(x){return x&&x.providerId=='google.com'}))}
+function linkRow(){if(!isAdmin())return '';return '<div class="r"><span>تسجيل الدخول بجوجل</span>'+(hasGoogleLink()?'<span class="badge">مربوط ✓</span>':'<button class="btn alt" data-act="linkg">ربط جوجل</button>')+'</div>'}
+function linkGoogle(){
+  var u=FB.on&&FB.auth.currentUser;if(!u)return Promise.resolve('سجّل دخول الأول');
+  var P=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.FirebaseAuthentication,go;
+  if(isNative()){
+    if(!P)return Promise.resolve('الربط مش متاح في النسخة دي');
+    go=P.signInWithGoogle().then(function(r){var c=r&&r.credential;if(!c||!c.idToken)throw {code:'x'};return u.linkWithCredential(firebase.auth.GoogleAuthProvider.credential(c.idToken,c.accessToken||null))})
+  }else go=u.linkWithPopup(new firebase.auth.GoogleAuthProvider());
+  return go.then(function(){
+    var g=(u.providerData||[]).filter(function(x){return x&&x.providerId=='google.com'})[0];
+    var up=(g&&!u.displayName)?u.updateProfile({displayName:g.displayName||null,photoURL:g.photoURL||null})['catch'](function(){}):Promise.resolve();
+    return up.then(function(){return 'تم ربط جوجل ✓ دلوقتي سجّل دخول بجوجل عادي'})},
+   function(e){var c=(e&&e.code)||'',m=(e&&(e.message||e.code))||'';
+    if(/cancel|closed|12501/i.test(m)||c=='auth/popup-closed-by-user'||c=='auth/cancelled-popup-request')return '';
+    if(c=='auth/provider-already-linked')return 'جوجل مربوط بالفعل';
+    if(c=='auth/credential-already-in-use'||c=='auth/email-already-in-use')return 'حساب جوجل ده متسجل قبل كده كحساب منفصل. امسحه من Firebase ← Authentication ← Users وجرّب تاني';
+    if(c=='auth/popup-blocked')return 'المتصفح قفل النافذة، اسمح بالنوافذ';
+    if(c=='auth/network-request-failed')return 'النت ضعيف اتأكد من النت بتاعك';
+    return 'تعذر ربط جوجل. جرّب تاني بعد شوية.'})}
 function googleLogin(){
   if(!FB.on)return Promise.resolve('تسجيل الدخول بجوجل مش متاح دلوقتي');
   var P=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.FirebaseAuthentication,go;
@@ -1124,6 +1145,7 @@ document.addEventListener('click',function(e){
   if(a=='cdel'){
     var so2=$('#soc');FB.db.collection('comments').doc(d.k)['delete']().then(function(){toast('اتحذف التعليق');if(so2)socLoad(+so2.dataset.id)},function(){toast('تعذر الحذف')});return}
   if((a=='dl'||a=='undl')&&!me()){nextHash=location.hash;toast('سجّل دخولك الأول عشان تنزّل');location.hash='login';return}
+  if(a=='linkg'){linkGoogle().then(function(r){if(r)toast(r);route()});return}
   if(a=='picreset'){var sp=me();if(!sp)return;ss('pic:'+sp.uid,'');if(FB.on)FB.db.collection('users').doc(sp.uid).set({pic:''},{merge:true})['catch'](function(){});toast('رجعت صورة جوجل');route();return}
   if(a=='logout'){if(FB.on)FB.auth.signOut();ss('session',null);ss('vipc',null);authMode='in';location.hash='home';route();return}
   if(/^(addch|delch|delm|wipe|saveapi|savepages|delpages|deluser|seed)$/.test(a)&&!isAdmin()){toast('للأدمن فقط');return}
