@@ -1,7 +1,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' data: blob: https: https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://www.google.com https://www.recaptcha.net; frame-src 'self' https://*.firebaseapp.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'; form-action 'self';">
 <title>Soul Manga</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<script>var APP_VER=2612011600;</script>
+<script>var APP_VER=2612011800;</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap">
 <style>
@@ -508,7 +508,7 @@ function mlHome(){if(!isNative())return Promise.resolve();
     mlFirst();saveMlc();var first=MLFIRST;MLFIRST=false;if(a&&!first)toast('نزلت مانجا جديدة ✨');
     if(a&&/^#?(home)?$/.test(location.hash)&&scrollY<80)route()}).catch(function(){})}
 function siteMore(){if(SBUSY||SEND)return Promise.resolve();SBUSY=true;var pg=SPAGE+1;
-  return srcGet(ML+(pg==1?'/manga/?m_orderby=latest':'/manga/page/'+pg+'/?m_orderby=latest')).then(function(h){var l=parseMLHome(h);if(!l.length)SEND=true;else{addSM(l);SPAGE=pg}}).catch(function(){toast('تعذر الاتصال بالموقع')}).then(function(){SBUSY=false;if(location.hash=='#site'){var y=scrollY;route();scrollTo(0,y)}else if(HT=='new'&&/^#?(home)?$/.test(location.hash)&&document.querySelector('.grid')){HLIST=SM.concat(M.slice().reverse());var e=document.getElementById('hsent');if(!e&&!SEND){var g=document.querySelector('.grid');g.insertAdjacentHTML('afterend','<div class="hsent" id="hsent"><i class="spinr"></i></div>')}hLoad()}})}
+  return srcGet(ML+(pg==1?'/manga/?m_orderby=latest':'/manga/page/'+pg+'/?m_orderby=latest')).then(function(h){var l=parseMLHome(h);if(!l.length)SEND=true;else{addSM(l);SPAGE=pg}}).catch(function(){toast('النت ضعيف اتأكد من النت بتاعك')}).then(function(){SBUSY=false;if(location.hash=='#site'){var y=scrollY;route();scrollTo(0,y)}else if(HT=='new'&&/^#?(home)?$/.test(location.hash)&&document.querySelector('.grid')){HLIST=SM.concat(M.slice().reverse());var e=document.getElementById('hsent');if(!e&&!SEND){var g=document.querySelector('.grid');g.insertAdjacentHTML('afterend','<div class="hsent" id="hsent"><i class="spinr"></i></div>')}hLoad()}})}
 function siteDetail(m){if(m.loaded||m.loading)return;m.loading=1;
   srcGet(m.src=='ml'?ML+'/manga/'+encodeURIComponent(m.slug)+'/':SRC+'/series/'+encodeURIComponent(m.slug)).then(function(h){var f=m.src=='ml'?parseMLSeries(h):parseSeries(h,m.slug);if(f.paid){markPaid(m.slug);toast('العمل ده مدفوع ومش متاح');setTimeout(function(){location.hash='#home'},300);return}Object.assign(m,f);m.loaded=1;if(m.src=='ml'){if(f.n)return;return mlChapters(m,h).then(function(n){if(n)m.n=Math.min(Math.max(n,m.n||0),5000)})}}).catch(function(){toast('اتأكد من النت بتاعك')}).then(function(){m.loading=0;if(location.hash=='#m-'+m.id)route()})}
 /* ---------- تحميل الفصول للقراءة بدون إنترنت ---------- */
@@ -543,7 +543,7 @@ function siteChapterNet(m,ch,key){var mt=m.src=='ml',url=mt?ML+'/manga/'+encodeU
   srcGet(url).then(function(h){if(location.hash!=key)return;var rd=$('#rd');if(!rd)return;var u=mt?parseMLChapter(h):parseChapter(h);
     if(!u.length){rd.innerHTML=empty('الفصل ده مش متاح على الموقع دلوقتي.')+'<p style="text-align:center"><a class="btn" target="_blank" rel="noopener" href="'+esc(url)+'">افتحه على الموقع</a></p>';return}
     rd.innerHTML=u.map(function(x,i){return '<div class="pg"><img src="'+esc(x)+'" alt="صفحة '+N(i+1)+'" loading="'+(i<4?'eager':'lazy')+'" decoding="async" referrerpolicy="no-referrer"></div>'}).join('');initReader()})
-  .catch(function(){var rd=$('#rd');if(rd&&location.hash==key)rd.innerHTML=empty('اتأكد من النت بتاعك')})}
+  .catch(function(){var rd=$('#rd');if(rd&&location.hash==key)rd.innerHTML=empty('النت ضعيف اتأكد من النت بتاعك')})}
 function localCat(){var c=sg('cat',null);return Array.isArray(c)&&c.length?c:SAMPLE.slice()}
 
 /* ---------- تخزين الصور (IndexedDB) ---------- */
