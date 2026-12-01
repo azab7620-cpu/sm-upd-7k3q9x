@@ -1,14 +1,14 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' data: blob: https: https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://www.google.com https://www.recaptcha.net; frame-src 'self' https://*.firebaseapp.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'; form-action 'self';">
 <title>Soul Manga</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<script>var APP_VER=2612010227;</script>
+<script>var APP_VER=2612010230;</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap">
 <style>
 /* Layout: mobile-first app shell. Sticky top bar, scrolling content, fixed bottom tab bar. Ink-blue ground with a teal accent and a sand highlight for ratings. */
 :root{
   --bg:#000000; --surface:#111418; --fg:#f2f4f7; --muted:#8a919c; --line:#252a31;
-  --accent:#f2b21a; --accent-fg:#10161c; --sand:#e8b04a; --danger:#ef7a72;
+  --accent:#d4af37; --accent-fg:#10161c; --sand:#e8b04a; --danger:#ef7a72;
   --blue:#53bdeb; color-scheme:dark;
   --font:'Cairo',system-ui,'Segoe UI',Tahoma,sans-serif;
   --nav-h:0px;
@@ -663,7 +663,7 @@ function applyAccent(){var c=sg('accent',''),r=document.documentElement.style;
   if(!/^#[0-9a-f]{6}$/i.test(c)){r.removeProperty('--accent');r.removeProperty('--accent-fg');return}
   var n=parseInt(c.slice(1),16),l=0.299*(n>>16)+0.587*(n>>8&255)+0.114*(n&255);
   r.setProperty('--accent',c);r.setProperty('--accent-fg',l>150?'#10161c':'#ffffff')}
-var ACCENTS=[['','الافتراضي','#f2b21a'],['#2f6fed','أزرق','#2f6fed'],['#7c4dff','بنفسجي','#7c4dff'],['#e91e63','وردي','#e91e63'],['#e53935','أحمر','#e53935'],['#f57c00','برتقالي','#f57c00'],['#2e9e5b','أخضر','#2e9e5b'],['#f2b21a','ذهبي','#f2b21a'],['#00bcd4','سماوي','#00bcd4'],['#8bc34a','أخضر فاتح','#8bc34a'],['#ff5722','برتقالي غامق','#ff5722'],['#9c27b0','أرجواني','#9c27b0'],['#607d8b','رمادي أزرق','#607d8b'],['#795548','بني','#795548']];
+var ACCENTS=[['','الافتراضي','#d4af37'],['#2f6fed','أزرق','#2f6fed'],['#7c4dff','بنفسجي','#7c4dff'],['#e91e63','وردي','#e91e63'],['#e53935','أحمر','#e53935'],['#f57c00','برتقالي','#f57c00'],['#2e9e5b','أخضر','#2e9e5b'],['#d4af37','ذهبي','#d4af37'],['#00bcd4','سماوي','#00bcd4'],['#8bc34a','أخضر فاتح','#8bc34a'],['#ff5722','برتقالي غامق','#ff5722'],['#9c27b0','أرجواني','#9c27b0'],['#607d8b','رمادي أزرق','#607d8b'],['#795548','بني','#795548']];
 /* ---------- القائمة الجانبية ---------- */
 function isLight(){var m=sg('tmode','dark');return m=='light'||(m=='auto'&&!!(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches))}
 function isDark(){var p=curPreset();return !!(p&&p[4]&&p[4].dark&&!isLight())}
