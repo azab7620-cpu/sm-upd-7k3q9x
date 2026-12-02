@@ -1,7 +1,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' data: blob: https: https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://www.google.com https://www.recaptcha.net; frame-src 'self' https://*.firebaseapp.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'; form-action 'self';">
 <title>Soul Manga</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<script>var APP_VER=2612011900;</script>
+<script>var APP_VER=2612020158;</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap">
 <style>
@@ -181,7 +181,7 @@ body.reading .rbar{padding:16px}
 .auth .mainb{width:100%;padding:15px;border-radius:16px;font-size:17px}
 .auth .tg{margin-top:18px;color:var(--muted)}
 .btns{display:flex;gap:8px;flex:none}
-@media (prefers-reduced-motion:no-preference){.card .cov{transition:transform .25s}.card:active .cov{transform:scale(.97)}}
+@media (prefers-reduced-motion:no-preference){.card .cov{transition:transform .25s}.card.pr .cov{transform:scale(.97)}}
 
 .bellb{position:relative}.nb{position:absolute;top:-4px;inset-inline-start:-4px;background:var(--danger);color:#fff;font-size:10px;font-style:normal;font-weight:800;min-width:17px;height:17px;border-radius:9px;display:grid;place-items:center;padding:0 4px}
 .xov{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:24px}
@@ -242,8 +242,7 @@ body.reading .rbar{padding:16px}
 .grid .card:nth-child(3n+2){animation-delay:.09s}.grid .card:nth-child(3n){animation-delay:.18s}
 .btn,.ib,.chip,.item,.htabs button,.seg button,.dri,.sw2,.sws button{transition:transform .22s ease,background-color .3s,opacity .3s}
 .btn:active,.ib:active,.chip:active,.seg button:active,.sws button:active{transform:scale(.9)}
-.item:active,.dri:active,.ch:active{transform:scale(.98)}
-.card:active .cov{transform:scale(.92)}
+.item.pr,.dri.pr,.ch.pr{transform:scale(.98)}
 .htabs button{transition:color .3s,border-color .3s}
 .dscrim{opacity:0;transition:opacity .25s}.dov.open .dscrim{opacity:1}
 .drw{transition:transform .26s cubic-bezier(.2,.8,.2,1)}
@@ -324,8 +323,9 @@ function fbDel(k){var p=k.split('-');if(p[0]=='c')return FB.db.collection('cover
 function fbErr(e){var c=(e&&e.code)||'',m={'auth/email-already-in-use':'الإيميل ده مسجل قبل كده','auth/invalid-email':'اكتب إيميل صحيح','auth/weak-password':'كلمة السر ضعيفة (٦ حروف على الأقل)','auth/invalid-credential':'الإيميل أو كلمة السر غلط','auth/user-not-found':'الإيميل أو كلمة السر غلط','auth/wrong-password':'الإيميل أو كلمة السر غلط','auth/too-many-requests':'محاولات كتير. جرّب بعد شوية','auth/network-request-failed':'مفيش اتصال بالإنترنت'};return m[c]||('حصل خطأ ('+c+')')}
 var IS_ADMIN=false;
 /* هل الـ UID ده موجود في مجموعة admins؟ (القواعد بتسمح للمستخدم يقرأ مستنده هو بس) */
-function fbAdminCheck(u){IS_ADMIN=false;if(!u)return Promise.resolve();
-  return FB.db.collection('admins').doc(u.uid).get().then(function(d){IS_ADMIN=d.exists},function(){IS_ADMIN=false})}
+var ADM_NAME='';
+function fbAdminCheck(u){IS_ADMIN=false;ADM_NAME='';if(!u)return Promise.resolve();
+  return FB.db.collection('admins').doc(u.uid).get().then(function(d){IS_ADMIN=d.exists;ADM_NAME=d.exists?String((d.data()||{}).name||'').slice(0,60):''},function(){IS_ADMIN=false;ADM_NAME=''})}
 function fbRegister(email,pw){
   return FB.auth.createUserWithEmailAndPassword(email,pw).then(function(c){var u=c.user;
     return FB.db.collection('users').doc(u.uid).set({email:email,role:'user',createdAt:firebase.firestore.FieldValue.serverTimestamp()})
@@ -342,9 +342,10 @@ function myPic(u){return safePic(sg('pic:'+u.uid,''))||safePic(u.photoURL)}
 function avImg(p){p=safePic(p);return p?'<img src="'+esc(p)+'" alt="" referrerpolicy="no-referrer" onerror="this.remove()">':''}
 function dn(u){return String(u.name||String(u.email||u.id||'').split('@')[0])}
 function userSync(u){if(!FB.on||!u)return;setTimeout(function(){var ref=FB.db.collection('users').doc(u.uid),ch=0;
-  ref.get().then(function(d){var x=d.exists?d.data():{},up={},lp=sg('pic:'+u.uid,''),nm=String(u.displayName||'').slice(0,60);
+  ref.get().then(function(d){var x=d.exists?d.data():{},up={},lp=sg('pic:'+u.uid,''),nm=String((IS_ADMIN&&ADM_NAME)||u.displayName||'').slice(0,60);
     if(x.pic&&!lp){ss('pic:'+u.uid,x.pic);ch=1}else if(lp&&x.pic!==lp)up.pic=lp;
     if(nm&&x.name!==nm)up.name=nm;
+    if(d.exists&&(x.adm===true)!==(IS_ADMIN===true))up.adm=(IS_ADMIN===true);
     if(Object.keys(up).length)return ref.set(up,{merge:true})}).then(function(){if(ch&&!/^#(r-|admin)/.test(location.hash))route()},function(){})},2500)}
 function picPick(f){var s0=me();if(!s0||!f)return;if(!/^image\//.test(f.type)){toast('اختار صورة');return}
   var im=new Image(),u=URL.createObjectURL(f);
@@ -354,7 +355,7 @@ function picPick(f){var s0=me();if(!s0||!f)return;if(!/^image\//.test(f.type)){t
 function me(){
   if(FB.on){
     var u=FB.auth&&FB.auth.currentUser;
-    return u&&u.email?{email:u.email,name:String(u.displayName||u.email.split('@')[0]),photo:myPic(u),role:(IS_ADMIN?'admin':'user'),uid:u.uid}:null;
+    return u&&u.email?{email:u.email,name:String((IS_ADMIN&&ADM_NAME)||u.displayName||u.email.split('@')[0]),photo:myPic(u),role:(IS_ADMIN?'admin':'user'),uid:u.uid}:null;
   }
   return sg('session',null);
 }
@@ -832,9 +833,9 @@ V.vip=function(){setTimeout(function(){vipLoad(me())},0);return topbar('VIP')+'<
 var VUS=[],VIPL={};
 function vipTxt(x){if(!x||!x.until)return 'غير مشترك';var o=x.until>Date.now();return (VPR[x.plan]?VPR[x.plan].n:'')+(o?' · لحد ':' · انتهى في ')+vdate(x.until)}
 function renderVip(){var e=$('#vl');if(!e)return;var q=(($('#vq')||{}).value||'').trim().toLowerCase(),l=VUS.filter(function(u){return !q||String(u.email).toLowerCase().indexOf(q)>-1||dn(u).toLowerCase().indexOf(q)>-1});
-  e.innerHTML=l.length?'<div class="list">'+l.map(function(u){var x=VIPL[u.id],on=x&&x.until>Date.now();return '<div class="item" style="display:block"><div dir="auto" style="overflow-wrap:anywhere;text-align:start;font-weight:700">'+esc(dn(u))+'</div><small style="display:block;margin:4px 0 8px;color:'+(on?'#d4a82a':'var(--muted)')+'">'+vipTxt(x)+'</small><div class="acts" style="margin:0"><button class="btn" data-act="vipset" data-k="'+esc(u.id)+'" data-p="month">شهري</button><button class="btn" data-act="vipset" data-k="'+esc(u.id)+'" data-p="year">سنوي</button>'+(x?'<button class="btn alt" data-act="vipoff" data-k="'+esc(u.id)+'" style="color:var(--danger)">إلغاء</button>':'')+'</div></div>'}).join('')+'</div>':empty(q?'مفيش نتيجة للبحث.':'لسه مفيش مستخدمين.')}
+  e.innerHTML=l.length?'<div class="list">'+l.map(function(u){var x=VIPL[u.id],on=x&&x.until>Date.now();return '<div class="item" style="display:block"><div dir="ltr" style="overflow-wrap:anywhere;text-align:start;font-weight:700">'+esc(u.email)+'</div><small style="display:block;margin:4px 0 8px;color:'+(on?'#d4a82a':'var(--muted)')+'">'+vipTxt(x)+'</small><div class="acts" style="margin:0"><button class="btn" data-act="vipset" data-k="'+esc(u.id)+'" data-p="month">شهري</button><button class="btn" data-act="vipset" data-k="'+esc(u.id)+'" data-p="year">سنوي</button>'+(x?'<button class="btn alt" data-act="vipoff" data-k="'+esc(u.id)+'" style="color:var(--danger)">إلغاء</button>':'')+'</div></div>'}).join('')+'</div>':empty(q?'مفيش نتيجة للبحث.':'لسه مفيش مستخدمين.')}
 V['admin-vip']=function(){if(!FB.on)return topbar('إدارة VIP',true)+empty('متاح بعد ربط الحسابات.');
-  Promise.all([FB.db.collection('users').get(),FB.db.collection('vip').get()]).then(function(r){VUS=[];VIPL={};r[0].forEach(function(d){var u=d.data();VUS.push({id:d.id,email:u.email||d.id,name:u.name||''})});r[1].forEach(function(d){VIPL[d.id]=d.data()});VUS.sort(function(a,b){return dn(a).localeCompare(dn(b))});renderVip()}).catch(function(){var e=$('#vl');if(e)e.innerHTML=empty('تعذر التحميل. جرّب تاني.')});
+  Promise.all([FB.db.collection('users').get(),FB.db.collection('vip').get()]).then(function(r){VUS=[];VIPL={};r[0].forEach(function(d){var u=d.data();if(u.adm!==true&&!(FB.auth.currentUser&&FB.auth.currentUser.uid==d.id))VUS.push({id:d.id,email:u.email||d.id,name:u.name||''})});r[1].forEach(function(d){VIPL[d.id]=d.data()});VUS.sort(function(a,b){return String(a.email).localeCompare(String(b.email))});renderVip()}).catch(function(){var e=$('#vl');if(e)e.innerHTML=empty('تعذر التحميل. جرّب تاني.')});
   return topbar('إدارة VIP',true)+'<input id="vq" type="search" placeholder="اكتب الاسم" dir="ltr" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);margin:6px 0 12px"><div id="vl">'+empty('جاري التحميل…')+'</div>'};
 function manga(id){
   if(MTABID!=id){MTABID=id;MTAB='d';RATEOPEN=false;FABOPEN=false}
@@ -919,7 +920,7 @@ var _vu=function(){var us=Object.keys(sg('users',{}));
   return topbar('المستخدمين',true)+(us.length?'<div class="list">'+us.map(function(e){return '<div class="item" style="grid-template-columns:1fr auto"><span dir="ltr" style="overflow-wrap:anywhere;text-align:start">'+esc(e)+'</span><button class="btn alt" data-act="deluser" data-k="'+esc(e)+'" style="color:var(--danger)">حذف</button></div>'}).join('')+'</div>':empty('لسه مفيش مستخدمين.'))};
 var USERS=[];
 function renderUsers(){var e=$('#ul');if(!e)return;var q=(($('#uq')||{}).value||'').trim().toLowerCase(),l=USERS.filter(function(u){return !q||String(u.email).toLowerCase().indexOf(q)>-1||dn(u).toLowerCase().indexOf(q)>-1});
-  e.innerHTML=l.length?'<div class="list">'+l.map(function(u){return '<div class="item" style="grid-template-columns:1fr auto"><span dir="auto" style="overflow-wrap:anywhere;text-align:start">'+esc(dn(u))+'</span><button class="btn alt" data-act="deluser" data-k="'+esc(u.id)+'" style="color:var(--danger)">حذف</button></div>'}).join('')+'</div><p style="color:var(--muted);font-size:13px">'+N(l.length)+' مستخدم.</p>':empty(q?'مفيش نتيجة للبحث.':'لسه مفيش مستخدمين.')}
+  e.innerHTML=l.length?'<div class="list">'+l.map(function(u){return '<div class="item" style="grid-template-columns:1fr auto"><span dir="ltr" style="overflow-wrap:anywhere;text-align:start">'+esc(u.email)+'</span><button class="btn alt" data-act="deluser" data-k="'+esc(u.id)+'" style="color:var(--danger)">حذف</button></div>'}).join('')+'</div><p style="color:var(--muted);font-size:13px">'+N(l.length)+' مستخدم.</p>':empty(q?'مفيش نتيجة للبحث.':'لسه مفيش مستخدمين.')}
 function renderHidden(){var e=$('#hl');if(!e)return;var q=nrm((($('#hq')||{}).value||'')),l=Object.keys(HID).map(function(k){return{id:k,t:HID[k].t||k,c:HID[k].c||''}}).filter(function(x){return !q||nrm(x.t).indexOf(q)>-1});
   e.innerHTML=l.length?'<div class="list">'+l.map(function(x){return '<div class="item" style="grid-template-columns:56px 1fr auto;align-items:center"><span class="cov" style="display:block;width:56px;aspect-ratio:2/3;border-radius:8px;overflow:hidden;background:var(--line)">'+(x.c?'<img src="'+esc(x.c)+'" alt="" style="width:100%;height:100%;object-fit:cover;display:block" loading="lazy" referrerpolicy="no-referrer">':'')+'</span><span style="overflow-wrap:anywhere;text-align:start">'+esc(x.t)+'</span><button class="btn alt" data-act="unhide" data-id="'+esc(x.id)+'">إرجاع</button></div>'}).join('')+'</div>':empty(q?'مفيش نتيجة للبحث.':'مفيش أعمال محظورة.')}
 var HQ={t:0,v:''};
@@ -932,7 +933,7 @@ V['admin-hidden']=function(){setTimeout(renderHidden,0);return topbar('حظر ا
 document.addEventListener('change',function(e){var t=e.target;if(t&&t.id=='picin'){picPick(t.files&&t.files[0]);t.value=''}});
 document.addEventListener('input',function(e){var i=e.target&&e.target.id;if(i=='uq')renderUsers();else if(i=='vq')renderVip();else if(i=='hq')renderHidden();else if(i=='hq2'){renderHide();clearTimeout(HQ.t);HQ.t=setTimeout(hideSearch,250)}});
 V['admin-users']=function(){if(!FB.on)return _vu();
-  FB.db.collection('users').get().then(function(q){USERS=[];q.forEach(function(d){var u=d.data();USERS.push({id:d.id,email:u.email||d.id,name:u.name||''})});USERS.sort(function(a,b){return dn(a).localeCompare(dn(b))});renderUsers()})
+  FB.db.collection('users').get().then(function(q){USERS=[];q.forEach(function(d){var u=d.data();if(u.adm!==true&&!(FB.auth.currentUser&&FB.auth.currentUser.uid==d.id))USERS.push({id:d.id,email:u.email||d.id,name:u.name||''})});USERS.sort(function(a,b){return String(a.email).localeCompare(String(b.email))});renderUsers()})
    .catch(function(err){var e=$('#ul');if(e)e.innerHTML=empty('تعذر تحميل المستخدمين. جرّب تاني.')});
   return topbar('المستخدمين',true)+'<input id="uq" type="search" placeholder="ابحث بالاسم" dir="ltr" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);margin:6px 0 12px"><div id="ul">'+empty('جاري التحميل…')+'</div>'};
 function adminForm(id){
@@ -1322,5 +1323,11 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)updC
  var _sf=syncFab;syncFab=function(){var had=!!f();_sf.apply(this,arguments);if(!had&&f())arm()};
  document.addEventListener('scroll',function(){var e=f();if(!e)return;e.classList.add('hid');clearTimeout(st);st=setTimeout(function(){var x=f();if(x)x.classList.remove('hid')},1000)},true);
  try{syncFab()}catch(e){}
+})();
+
+/* تأثير الضغط (تصغير بسيط) بيظهر بس لو سبت صباعك ثابت، مش وقت التمرير */
+(function(){var t,el;function off(){clearTimeout(t);if(el){el.classList.remove('pr');el=null}}
+ document.addEventListener('touchstart',function(e){off();if(e.touches.length!=1)return;var c=e.target.closest&&e.target.closest('.card,.item,.dri,.ch');if(!c)return;t=setTimeout(function(){el=c;c.classList.add('pr')},170)},{passive:true});
+ ['touchmove','touchend','touchcancel','scroll'].forEach(function(n){document.addEventListener(n,off,{passive:true,capture:true})});
 })();
 </script>
