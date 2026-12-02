@@ -1,7 +1,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' data: blob: https: https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://www.google.com https://www.recaptcha.net; frame-src 'self' https://*.firebaseapp.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'; form-action 'self';">
 <title>Soul Manga</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<script>var APP_VER=2612020158;</script>
+<script>var APP_VER=2612021452;</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap">
 <style>
@@ -753,10 +753,10 @@ var V={
    +'<a class="item" style="text-decoration:none;color:inherit;grid-template-columns:28px 1fr" href="#settings">'+ic('gear').replace('<svg','<svg style="width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2"')+'<b>الإعدادات</b></a></div>'
    +'<p style="color:var(--muted);font-size:13px;margin-top:20px">Soul Manga · الإصدار 1.0'+(nm?' · أهلًا يا '+esc(nm):'')+'</p>'},
  history:function(){var h=sg('hist',{}),ids=Object.keys(h).filter(function(i){return byId(i)}).sort(function(a,b){return h[b].t-h[a].t});
-  return topbar('سجل القراءة',true,ids.length?'<button class="btn alt" data-act="clearhist">مسح</button>':'')+(ids.length?'<div class="list">'+ids.map(function(i){var m=byId(i);return listItem(m,'الفصل '+N(h[i].ch),'<button class="btn" data-go="r-'+m.id+'-'+h[i].ch+'">كمّل</button>')}).join('')+'</div>':empty('مفيش حاجة في السجل لسه.'))},
+  return topbar('سجل القراءة',true,ids.length?'<button class="btn alt" data-act="clearhist">مسح</button>':'')+(ids.length?'<div class="list">'+ids.map(function(i){var m=byId(i);return listItem(m,'الفصل '+N(h[i].ch),'<button class="btn" data-go="r-'+m.id+'-'+h[i].ch+'">كمّل</button><button class="ib" data-act="delhist" data-id="'+i+'" aria-label="حذف من السجل">'+ic('trash')+'</button>')}).join('')+'</div>':empty('مفيش حاجة في السجل لسه.'))},
  downloads:function(){var d=sg('dl',[]);
   if(!me())return topbar('التحميلات',true)+empty('التحميل متاح للمسجلين بس.')+'<p style="text-align:center"><button class="btn" data-go="login">تسجيل دخول</button></p>';
-  return topbar('التحميلات',true)+(d.length?'<div class="list">'+d.map(function(k){var p=k.split('-'),m=byId(p[0]);return m?listItem(m,'الفصل '+N(p[1])+' · متاح بدون إنترنت','<button class="ib" data-act="undl" data-k="'+k+'" aria-label="حذف التحميل">'+ic('trash')+'</button>'):''}).join('')+'</div>':empty('مفيش فصول محملة. افتح عمل واضغط على أيقونة التحميل جنب أي فصل.'))},
+  return topbar('التحميلات',true,d.length?'<button class="btn alt" data-act="undlall">حذف الكل</button>':'')+(d.length?'<div class="list">'+d.map(function(k){var p=k.split('-'),m=byId(p[0]);return m?listItem(m,'الفصل '+N(p[1])+' · متاح بدون إنترنت','<button class="ib" data-act="undl" data-k="'+k+'" aria-label="حذف التحميل">'+ic('trash')+'</button>'):''}).join('')+'</div>':empty('مفيش فصول محملة. افتح عمل واضغط على أيقونة التحميل جنب أي فصل.'))},
  settings:function(){var th=sg('theme','auto'),md=sg('mode','v'),api=sg('api','');
   return topbar('الإعدادات',true)
    +'<div class="set"><div class="r"><span>المظهر</span><div class="seg" role="group" aria-label="المظهر">'+[['auto','تلقائي'],['light','فاتح'],['dark','داكن']].map(function(x){return '<button data-tmode="'+x[0]+'" aria-pressed="'+(sg('tmode','dark')==x[0])+'">'+x[1]+'</button>'}).join('')+'</div></div>'
@@ -844,7 +844,7 @@ function manga(id){
   var site=!!m.slug,lim=site?(m.lim||100):1e9,low=Math.max(1,m.n-lim+1);
   var offl=site&&!navigator.onLine&&DLM[m.id];for(var i=m.n;i>=low;i--){var on=dl.indexOf(m.id+'-'+i)>-1;if(offl&&!on)continue;
     var mk=h&&h.ch==i;
-    lis+='<li class="ch'+(rd.indexOf(i)>-1?' read':'')+(mk?' mark':'')+'">'+tick(rd.indexOf(i)>-1)+'<button class="go" data-go="r-'+m.id+'-'+i+'">الفصل '+N(i)+(mk?'<span class="bm">'+ic('bookmark')+'وقفت هنا</span>':'')+'</button>'+((isAdmin()&&!site)?'<button class="ib" data-go="admin-pages-'+m.id+'-'+i+'" aria-label="صور الفصل '+N(i)+'">'+ic('img')+'</button>':'')+'<button class="ib'+(on?' on':'')+'" data-act="dl" data-k="'+m.id+'-'+i+'" aria-label="'+(on?'حذف التحميل':'تحميل الفصل')+'" aria-pressed="'+on+'" style="'+(on?'color:var(--accent)':'')+'">'+ic('dl')+'</button></li>'}
+    lis+='<li class="ch'+(rd.indexOf(i)>-1?' read':'')+(mk?' mark':'')+'">'+tick(rd.indexOf(i)>-1)+'<button class="go" data-go="r-'+m.id+'-'+i+'">الفصل '+N(i)+(mk?'<span class="bm">'+ic('bookmark')+'وقفت هنا</span>':'')+'</button>'+((isAdmin()&&!site)?'<button class="ib" data-go="admin-pages-'+m.id+'-'+i+'" aria-label="صور الفصل '+N(i)+'">'+ic('img')+'</button>':'')+'<button class="ib'+(on?' on':'')+'" data-act="dl" data-k="'+m.id+'-'+i+'" aria-label="'+(on?'حذف التحميل':'تحميل الفصل')+'" aria-pressed="'+on+'" style="'+(on?'color:var(--accent)':'')+'">'+(on?'<svg viewBox="0 0 24 24" aria-hidden="true" style="width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':ic('dl'))+'</button></li>'}
   var adm=(isAdmin()&&site)?'<div class="acts" style="margin-top:0"><button class="btn alt" data-act="hidem" data-id="'+m.id+'" style="color:var(--danger)">حظر العمل</button></div>':(isAdmin()&&!site)?'<div class="acts" style="margin-top:0"><button class="btn alt" data-go="admin-edit-'+m.id+'">تعديل</button><button class="btn alt" data-act="addch" data-id="'+m.id+'">+ فصل</button><button class="btn alt" data-act="delch" data-id="'+m.id+'">- آخر فصل</button><button class="btn alt" data-act="delm" data-id="'+m.id+'" style="color:var(--danger)">حذف العمل</button></div>':'';
   return topbar(esc(m.t),true,'<button class="ib'+(fav?' on':'')+'" data-act="fav" data-id="'+m.id+'" aria-pressed="'+fav+'" aria-label="مفضلة">'+ic('heart')+'</button>')+adm
    +'<div class="detail"><span class="cov">'+cover(m)+'</span><div>'+m.g.map(function(x){return '<span class="tag">'+esc(x)+'</span>'}).join('')+'<p style="margin:8px 0 0"><span class="rate">★ '+N(m.r)+'</span> · '+esc(m.s)+' · '+N(m.n)+' فصل</p></div></div>'
@@ -1191,6 +1191,8 @@ document.addEventListener('click',function(e){
       DLQ.push(d.k);dlPaint();dlPump()}}
   if(a=='undl'){var l3=sg('dl',[]);l3.splice(l3.indexOf(d.k),1);ss('dl',l3);offDel('ch',d.k);route()}
   if(a=='clearhist'){ss('hist',{});route()}
+  if(a=='delhist'){var h2=sg('hist',{});delete h2[d.id];ss('hist',h2);route()}
+  if(a=='undlall'){sg('dl',[]).forEach(function(k){offDel('ch',k)});ss('dl',[]);route()}
   if(a=='saveapi'){ss('api',$('#api').value.trim());loadApi(true)}
   if(a=='wipe'){if(el.dataset.sure){['favs','hist','read','dl','name','theme','mode','api'].forEach(function(k){ss(k,k=='favs'||k=='dl'?[]:k=='hist'||k=='read'?{}:'')});setTheme('auto');ss('cat',null);ss('users',{});idbClear();IMG={};M=SAMPLE.slice();toast('اتمسحت البيانات');route()}else{el.dataset.sure=1;el.textContent='اضغط تاني للتأكيد'}}
 });
