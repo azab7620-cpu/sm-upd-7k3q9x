@@ -1,7 +1,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' data: blob: https: https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://www.google.com https://www.recaptcha.net; frame-src 'self' https://*.firebaseapp.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'; form-action 'self';">
 <title>Soul Manga</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<script>var APP_VER=2612021452;</script>
+<script>var APP_VER=2612022305;</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap">
 <style>
@@ -1186,7 +1186,7 @@ document.addEventListener('click',function(e){
   if(a=='dl'){var l=sg('dl',[]),j=l.indexOf(d.k);if(j>-1){l.splice(j,1);ss('dl',l);offDel('ch',d.k);toast('اتحذف التحميل');var y2=scrollY;route();scrollTo(0,y2)}
     else{var pp=String(d.k).split('-'),dm=byId(+pp[0]);if(!dm||DLS[d.k])return;
       DLS[d.k]={p:0};var st=DLS[d.k];
-      if(!ADB)ADB=adGate();st.ad=ADB;
+      ADB=(ADB||Promise.resolve()).then(function(){return adGate()});st.ad=ADB;
       ADB.then(function(ok){if(!ok){var ks=Object.keys(DLS).filter(function(q){return DLS[q].ad===st.ad});ks.forEach(function(q){DLS[q].cancel=1});DLQ=DLQ.filter(function(q){return !(DLS[q]&&DLS[q].cancel)});ks.forEach(function(q){if(DLS[q]&&!DLS[q].run)dlFinish(q,0)})}});
       DLQ.push(d.k);dlPaint();dlPump()}}
   if(a=='undl'){var l3=sg('dl',[]);l3.splice(l3.indexOf(d.k),1);ss('dl',l3);offDel('ch',d.k);route()}
