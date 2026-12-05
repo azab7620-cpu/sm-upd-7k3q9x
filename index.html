@@ -1,7 +1,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' data: blob: https: https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://www.google.com https://www.recaptcha.net; frame-src 'self' https://*.firebaseapp.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'; form-action 'self';">
 <title>Soul Manga</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<script>var APP_VER=2612022305;</script>
+<script>var APP_VER=2612051620;</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap">
 <style>
@@ -324,8 +324,21 @@ function fbErr(e){var c=(e&&e.code)||'',m={'auth/email-already-in-use':'الإي
 var IS_ADMIN=false;
 /* هل الـ UID ده موجود في مجموعة admins؟ (القواعد بتسمح للمستخدم يقرأ مستنده هو بس) */
 var ADM_NAME='';
-function fbAdminCheck(u){IS_ADMIN=false;ADM_NAME='';if(!u)return Promise.resolve();
-  return FB.db.collection('admins').doc(u.uid).get().then(function(d){IS_ADMIN=d.exists;ADM_NAME=d.exists?String((d.data()||{}).name||'').slice(0,60):''},function(){IS_ADMIN=false;ADM_NAME=''})}
+var ADMGEN=0;
+function fbAdminCheck(u,t){
+  if(!u){ADMGEN++;IS_ADMIN=false;ADM_NAME='';return Promise.resolve()}
+  var g;if(t===undefined){g=++ADMGEN;var c=sg('admc:'+u.uid,null);IS_ADMIN=!!(c&&c.a);ADM_NAME=IS_ADMIN?String(c.n||''):''}else g=ADMGEN;
+  return FB.db.collection('admins').doc(u.uid).get().then(function(d){
+    if(g!==ADMGEN)return;
+    IS_ADMIN=d.exists;ADM_NAME=d.exists?String((d.data()||{}).name||'').slice(0,60):'';
+    ss('admc:'+u.uid,{a:IS_ADMIN,n:ADM_NAME})
+  },function(){
+    /* فشل مؤقت (نت/اتصال): منبوّظش صلاحية الأدمن، ونعيد المحاولة */
+    if(g!==ADMGEN||(t||0)>=4)return;
+    return new Promise(function(r){setTimeout(r,2500)}).then(function(){
+      if(g!==ADMGEN)return;var was=IS_ADMIN;
+      return fbAdminCheck(u,(t||0)+1).then(function(){if(IS_ADMIN!==was)route()})})
+  })}
 function fbRegister(email,pw){
   return FB.auth.createUserWithEmailAndPassword(email,pw).then(function(c){var u=c.user;
     return FB.db.collection('users').doc(u.uid).set({email:email,role:'user',createdAt:firebase.firestore.FieldValue.serverTimestamp()})
