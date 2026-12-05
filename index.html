@@ -1,7 +1,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' data: blob: https: https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://www.google.com https://www.recaptcha.net; frame-src 'self' https://*.firebaseapp.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'; form-action 'self';">
 <title>Soul Manga</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<script>var APP_VER=2612051620;</script>
+<script>var APP_VER=2612051650;</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap">
 <style>
@@ -355,7 +355,9 @@ function myPic(u){return safePic(sg('pic:'+u.uid,''))||safePic(u.photoURL)}
 function avImg(p){p=safePic(p);return p?'<img src="'+esc(p)+'" alt="" referrerpolicy="no-referrer" onerror="this.remove()">':''}
 function dn(u){return String(u.name||String(u.email||u.id||'').split('@')[0])}
 function userSync(u){if(!FB.on||!u)return;setTimeout(function(){var ref=FB.db.collection('users').doc(u.uid),ch=0;
-  ref.get().then(function(d){var x=d.exists?d.data():{},up={},lp=sg('pic:'+u.uid,''),nm=String((IS_ADMIN&&ADM_NAME)||u.displayName||'').slice(0,60);
+  ref.get().then(function(d){var x=d.exists?d.data():{},up={},lp=sg('pic:'+u.uid,''),cn=sg('nm:'+u.uid,''),gn=String(u.displayName||''),nm;
+    if(!cn&&x.name&&x.name!==gn&&!IS_ADMIN){cn=String(x.name).slice(0,30);ss('nm:'+u.uid,cn);ch=1}
+    nm=String((IS_ADMIN&&ADM_NAME)||cn||gn).slice(0,60);
     if(x.pic&&!lp){ss('pic:'+u.uid,x.pic);ch=1}else if(lp&&x.pic!==lp)up.pic=lp;
     if(nm&&x.name!==nm)up.name=nm;
     if(d.exists&&(x.adm===true)!==(IS_ADMIN===true))up.adm=(IS_ADMIN===true);
@@ -368,7 +370,7 @@ function picPick(f){var s0=me();if(!s0||!f)return;if(!/^image\//.test(f.type)){t
 function me(){
   if(FB.on){
     var u=FB.auth&&FB.auth.currentUser;
-    return u&&u.email?{email:u.email,name:String((IS_ADMIN&&ADM_NAME)||u.displayName||u.email.split('@')[0]),photo:myPic(u),role:(IS_ADMIN?'admin':'user'),uid:u.uid}:null;
+    return u&&u.email?{email:u.email,name:String((IS_ADMIN&&ADM_NAME)||sg('nm:'+u.uid,'')||u.displayName||u.email.split('@')[0]),photo:myPic(u),role:(IS_ADMIN?'admin':'user'),uid:u.uid}:null;
   }
   return sg('session',null);
 }
@@ -712,7 +714,7 @@ function drawerHTML(){var s=me(),h=location.hash||'#home',ub=unreadCount();
    +it('#favs','heart','مكتبتي')+it('#history','clock','أقرأها الآن')+it('#notifs','bell','الإشعارات',ub?'<i class="nb">'+N(ub)+'</i>':'')+it('#downloads','dl','التحميلات')+'</details>'
    +(isAdmin()?'<div class="dsec">الإدارة</div>'+it('#admin','gear','إدارة الأعمال والفصول')+it('#admin-users','user','المستخدمين')+it('#admin-hidden','gear','حظر الأعمال')+it('#admin-vip','crown','إدارة VIP'):'')
    +'<div class="dsec">الإعدادات</div><button class="dri" data-dmode aria-pressed="'+isDark()+'">'+ic('moon')+'<span>الوضع الليلي</span><span class="sw2"><i></i></span></button>'
-   +it('#settings','gear','الإعدادات')+(s?'<button class="dri" data-act="logout">'+ic('logout')+'<span>تسجيل الخروج</span></button>':'')
+   +(s?it('#account','user','الحساب'):'')+it('#settings','gear','الإعدادات')+(s?'<button class="dri" data-act="logout">'+ic('logout')+'<span>تسجيل الخروج</span></button>':'')
    +'<div class="dtiles"><a class="dtile vip" href="#vip">'+ic('crown')+'<span>VIP</span></a><a class="dtile" href="#support">'+ic('heart')+'<span>دعمنا</span></a></div>'
    +'</div><div class="devs"><button class="devt" data-devt aria-expanded="false"><span dir="ltr">Developer &amp; Designer</span><i class="cv">'+ic('chev')+'</i></button><div class="devp" hidden>'
    +DEVS.map(function(d){return '<a class="dev" href="#" data-wa="'+d.phone+'"><span class="dlogo">'+(d.img?'<img src="'+d.img+'" alt="">':esc(d.name.charAt(0)))+'</span><span class="dtx"><b>'+d.role+' '+esc(d.name)+'</b><small class="drole" dir="ltr">'+d.rl+'</small><small dir="ltr">'+esc(d.phone)+'</small></span>'+ic('wa')+'</a>'}).join('')+'</div></div>'}
@@ -759,7 +761,7 @@ var V={
   return topbar('مكتبتي')+(f.length?'<div class="grid">'+f.map(card).join('')+'</div>':empty('مكتبتك فاضية. افتح أي عمل واضغط "أضف للمكتبة".'))},
  more:function(){
   var s=me(),nm='';
-  return topbar('المزيد')+(!s?'<div class="set"><div class="r"><span>أنت داخل كزائر. سجّل عشان تنزّل الفصول.</span><button class="btn" data-go="login">دخول</button></div></div>':'<div class="set"><div class="r"><span class="mav">'+ic('user')+avImg(s.photo)+'</span><span style="min-width:0;overflow-wrap:anywhere;font-weight:700;flex:1;margin-inline:10px">'+esc(s.name||s.email.split('@')[0])+'</span><span class="badge">'+(isAdmin()?'أدمن':(isVip()?'VIP':'مستخدم'))+'</span></div><div class="r"><span>صورة الحساب</span><span style="display:flex;gap:8px"><label class="btn alt" style="cursor:pointer">تغيير<input type="file" id="picin" accept="image/*" hidden></label>'+(sg('pic:'+s.uid,'')?'<button class="btn alt" data-act="picreset">صورة جوجل</button>':'')+'</span></div>'+linkRow()+'<div class="r"><span>تسجيل الخروج</span><button class="btn alt" data-act="logout">خروج</button></div></div>')
+  return topbar('المزيد')+(!s?'<div class="set"><div class="r"><span>أنت داخل كزائر. سجّل عشان تنزّل الفصول.</span><button class="btn" data-go="login">دخول</button></div></div>':'<div class="set"><div class="r"><span class="mav">'+ic('user')+avImg(s.photo)+'</span><span style="min-width:0;overflow-wrap:anywhere;font-weight:700;flex:1;margin-inline:10px">'+esc(s.name||s.email.split('@')[0])+'</span><span class="badge">'+(isAdmin()?'أدمن':(isVip()?'VIP':'مستخدم'))+'</span></div><div class="r"><span>الحساب (الصورة والاسم)</span><a class="btn alt" href="#account" style="text-decoration:none">تعديل</a></div>'+linkRow()+'<div class="r"><span>تسجيل الخروج</span><button class="btn alt" data-act="logout">خروج</button></div></div>')
    +(isAdmin()?'<div class="list" style="margin-bottom:10px"><a class="item" style="text-decoration:none;color:inherit;grid-template-columns:28px 1fr" href="#admin">'+ic('gear').replace('<svg','<svg style="width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2"')+'<b>إدارة الأعمال والفصول</b></a><a class="item" style="text-decoration:none;color:inherit;grid-template-columns:28px 1fr" href="#admin-users">'+ic('heart').replace('<svg','<svg style="width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2"')+'<b>المستخدمين</b></a></div>':'')
    +'<div class="list"><a class="item" style="text-decoration:none;color:inherit;grid-template-columns:28px 1fr" href="#history">'+ic('clock').replace('<svg','<svg style="width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2"')+'<b>سجل القراءة</b></a>'
    +'<a class="item" style="text-decoration:none;color:inherit;grid-template-columns:28px 1fr" href="#downloads">'+ic('dl').replace('<svg','<svg style="width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2"')+'<b>التحميلات</b></a>'
@@ -767,6 +769,15 @@ var V={
    +'<p style="color:var(--muted);font-size:13px;margin-top:20px">Soul Manga · الإصدار 1.0'+(nm?' · أهلًا يا '+esc(nm):'')+'</p>'},
  history:function(){var h=sg('hist',{}),ids=Object.keys(h).filter(function(i){return byId(i)}).sort(function(a,b){return h[b].t-h[a].t});
   return topbar('سجل القراءة',true,ids.length?'<button class="btn alt" data-act="clearhist">مسح</button>':'')+(ids.length?'<div class="list">'+ids.map(function(i){var m=byId(i);return listItem(m,'الفصل '+N(h[i].ch),'<button class="btn" data-go="r-'+m.id+'-'+h[i].ch+'">كمّل</button><button class="ib" data-act="delhist" data-id="'+i+'" aria-label="حذف من السجل">'+ic('trash')+'</button>')}).join('')+'</div>':empty('مفيش حاجة في السجل لسه.'))},
+ account:function(){var s=me();
+  if(!s)return topbar('الحساب',true)+empty('سجّل دخول عشان تعدّل حسابك.')+'<p style="text-align:center"><button class="btn" data-go="login">تسجيل دخول</button></p>';
+  var cn=sg('nm:'+s.uid,''),own=!(isAdmin()&&ADM_NAME);
+  return topbar('الحساب',true)+'<div class="set"><div class="r" style="justify-content:center"><span class="mav" style="width:88px;height:88px">'+ic('user')+avImg(s.photo)+'</span></div>'
+   +'<div class="r"><span>صورة الحساب</span><span style="display:flex;gap:8px"><label class="btn alt" style="cursor:pointer">تغيير<input type="file" id="picin" accept="image/*" hidden></label>'+(sg('pic:'+s.uid,'')?'<button class="btn alt" data-act="picreset">صورة جوجل</button>':'')+'</span></div>'
+   +(own?'<div class="r" style="flex-wrap:wrap;gap:8px"><span style="flex:1 1 100%">الاسم</span><input id="nmin" type="text" maxlength="30" value="'+esc(s.name)+'" style="flex:1;min-width:0;padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:inherit" aria-label="الاسم"><button class="btn" data-act="nmsave">حفظ</button>'+(cn?'<button class="btn alt" data-act="nmreset">الاسم الأصلي</button>':'')+'</div>'
+     :'<div class="r"><span>الاسم</span><b>'+esc(s.name)+'</b></div>')
+   +'<div class="r"><span>الإيميل</span><span dir="ltr" style="overflow-wrap:anywhere">'+esc(s.email)+'</span></div></div>'
+   +'<p style="color:var(--muted);font-size:13px;margin-top:12px">الصورة والاسم هنا بيظهروا في التعليقات داخل التطبيق بس، ومبيغيّروش حساب جوجل بتاعك.</p>'},
  downloads:function(){var d=sg('dl',[]);
   if(!me())return topbar('التحميلات',true)+empty('التحميل متاح للمسجلين بس.')+'<p style="text-align:center"><button class="btn" data-go="login">تسجيل دخول</button></p>';
   return topbar('التحميلات',true,d.length?'<button class="btn alt" data-act="undlall">حذف الكل</button>':'')+(d.length?'<div class="list">'+d.map(function(k){var p=k.split('-'),m=byId(p[0]);return m?listItem(m,'الفصل '+N(p[1])+' · متاح بدون إنترنت','<button class="ib" data-act="undl" data-k="'+k+'" aria-label="حذف التحميل">'+ic('trash')+'</button>'):''}).join('')+'</div>':empty('مفيش فصول محملة. افتح عمل واضغط على أيقونة التحميل جنب أي فصل.'))},
@@ -1022,7 +1033,7 @@ function adGate(){
 
 /* ---------- التوجيه ---------- */
 var TABS=[['home','الرئيسية','home'],['genres','الأنواع','grid'],['search','بحث','search'],['favs','مكتبتي','heart'],['more','المزيد','menu']];
-var TABOF={notifs:'more',site:'home',history:'more',downloads:'more',settings:'more',admin:'more',vip:'more',support:'more','admin-vip':'more','admin-new':'more','admin-users':'more','admin-hidden':'more',login:'more'};
+var TABOF={account:'more',notifs:'more',site:'home',history:'more',downloads:'more',settings:'more',admin:'more',vip:'more',support:'more','admin-vip':'more','admin-new':'more','admin-users':'more','admin-hidden':'more',login:'more'};
 var nextHash='';
 V.login=function(){return loginView()};
 function route(){
@@ -1160,6 +1171,9 @@ document.addEventListener('click',function(e){
     var so2=$('#soc');FB.db.collection('comments').doc(d.k)['delete']().then(function(){toast('اتحذف التعليق');if(so2)socLoad(+so2.dataset.id)},function(){toast('تعذر الحذف')});return}
   if((a=='dl'||a=='undl')&&!me()){nextHash=location.hash;toast('سجّل دخولك الأول عشان تنزّل');location.hash='login';return}
   if(a=='linkg'){linkGoogle().then(function(r){if(r)toast(r);route()});return}
+  if(a=='nmsave'){var sn=me(),iv=$('#nmin');if(!sn||!iv)return;var nv=String(iv.value||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,30);if(nv.length<2){toast('الاسم قصير');return}
+    ss('nm:'+sn.uid,nv);if(FB.on)FB.db.collection('users').doc(sn.uid).set({name:nv},{merge:true})['catch'](function(){});toast('تم تغيير الاسم');route();return}
+  if(a=='nmreset'){var sr=me();if(!sr)return;ss('nm:'+sr.uid,'');var gu=FB.auth&&FB.auth.currentUser,gv=String((gu&&gu.displayName)||'').slice(0,60);if(FB.on)FB.db.collection('users').doc(sr.uid).set({name:gv},{merge:true})['catch'](function(){});toast('رجع اسمك الأصلي');route();return}
   if(a=='picreset'){var sp=me();if(!sp)return;ss('pic:'+sp.uid,'');if(FB.on)FB.db.collection('users').doc(sp.uid).set({pic:''},{merge:true})['catch'](function(){});toast('رجعت صورة جوجل');route();return}
   if(a=='logout'){if(FB.on)FB.auth.signOut();ss('session',null);ss('vipc',null);authMode='in';location.hash='home';route();return}
   if(/^(addch|delch|delm|wipe|saveapi|savepages|delpages|deluser|seed)$/.test(a)&&!isAdmin()){toast('للأدمن فقط');return}
