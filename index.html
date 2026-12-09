@@ -1,7 +1,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' data: blob: https: https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://www.google.com https://www.recaptcha.net; frame-src 'self' https://*.firebaseapp.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'; form-action 'self';">
 <title>Soul Manga</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<script>var APP_VER=2612052300;</script>
+<script>var APP_VER=2612052400;</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap">
 <style>
@@ -301,17 +301,16 @@ body.reading .rbar{padding:16px}
 .rfc{width:48px;height:48px}.rfc svg{width:22px;height:22px}
 .rfp{height:48px;font-size:15px;margin-right:-26px;gap:8px}.rfab.open .rfp{padding:0 38px 0 18px}.rfp svg{width:18px;height:18px}
 
-.mbg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;animation:mbgin .6s ease both}
-.mbg img{width:100%;height:100%;object-fit:cover;object-position:center top;display:block;transform:scale(1.12);filter:blur(1.5px)}
-.mbg::after{content:"";position:absolute;inset:0;background:var(--bg);opacity:.82}
-@keyframes mbgin{from{opacity:0}to{opacity:1}}
 body.hasbg #app{position:relative;z-index:1}
-body.hasbg .top{background:color-mix(in srgb,var(--bg) 55%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-@media (prefers-reduced-motion:reduce){.mbg{animation:none}}
 
 .ceye{background:none;border:0;padding:0;color:var(--muted);opacity:.6;transition:color .25s,opacity .25s,transform .2s}
 .ceye:active{transform:scale(.88)}
 .ceye.on{color:#4da3ff;opacity:1}
+
+.mbg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;transform:translateZ(0)}
+.mbg img{width:100%;height:100%;object-fit:cover;object-position:center top;display:block;opacity:.12}
+body.hasbg .top{background:color-mix(in srgb,var(--bg) 88%,transparent)}
+.cth{background-image:var(--cu);background-size:cover;background-position:center}
 </style>
 
 <div id="app" dir="rtl" lang="ar"></div>
@@ -933,7 +932,7 @@ var SFAB='<button class="sfab" id="sfab" data-wa="01024052857" aria-label="ال�
 function syncFab(){var el=document.getElementById('fab'),mt=/^#m-(\d+)$/.exec(location.hash),mm=mt&&byId(+mt[1]),sf=document.getElementById('sfab'),hideS=/^#(m|r)-/.test(location.hash);
   if(hideS){if(sf)sf.remove()}else if(!sf)document.body.insertAdjacentHTML('beforeend',SFAB);
   var bg=document.getElementById('mbg');if(bg&&(!mm||bg.getAttribute('data-id')!=mm.id)){bg.remove();bg=null;document.body.classList.remove('hasbg')}
-  if(mm&&!bg){var bu=mm.cover?(coverHi(mm.cover)||mm.cover):(IMG['c-'+mm.id]||(LIVE[mm.id]&&LIVE[mm.id].cover)||'');if(bu){document.body.insertAdjacentHTML('beforeend','<div id="mbg" class="mbg" data-id="'+mm.id+'"><img src="'+esc(bu)+'" data-fb="'+esc(mm.cover||'')+'" alt="" referrerpolicy="no-referrer" onerror="var f=this.getAttribute(\'data-fb\');if(f&&this.src!==f){this.src=f}else{this.remove()}"></div>');document.body.classList.add('hasbg')}}
+  if(mm&&!bg){var bu=mm.cover?mm.cover:(IMG['c-'+mm.id]||(LIVE[mm.id]&&LIVE[mm.id].cover)||'');if(bu){document.body.insertAdjacentHTML('beforeend','<div id="mbg" class="mbg" data-id="'+mm.id+'"><img src="'+esc(bu)+'" alt="" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"></div>');document.body.classList.add('hasbg')}}
   var rf=document.getElementById('rfab'),rb=document.getElementById('rfbd');if(rf)rf.remove();if(rb)rb.remove();
   if(mm&&MTAB=='c'){var hh=sg('hist',{})[mm.id],tg='r-'+mm.id+'-'+(hh?hh.ch:1),lb=hh?'كمّل من الفصل '+N(hh.ch):'ابدأ القراءة';document.body.insertAdjacentHTML('beforeend','<div id="rfbd" class="rfbd" data-act="rfclose"></div><div id="rfab" class="rfab" data-tg="'+tg+'"><button class="rfp" data-go="'+tg+'" tabindex="-1"><span>'+lb+'</span>'+ic('arw')+'</button><button class="rfc" data-act="rfab" aria-expanded="false" aria-label="'+lb+'">'+ic('bookopen')+'</button></div>')}
   if(!mm||MTAB=='c'){if(el)el.remove();return}
@@ -974,7 +973,7 @@ function manga(id){
   var m=byId(id);if(!m)return topbar('غير موجود',true)+empty('العمل ده مش موجود.');
   var fav=!!me()&&sg('favs',[]).indexOf(m.id)>-1,rd=(sg('read',{})[m.id]||[]),dl=sg('dl',[]),h=sg('hist',{})[m.id],lis='';
   var site=!!m.slug,lim=site?(m.lim||100):1e9,low=Math.max(1,m.n-lim+1),asc=CHSORT=='a';
-  var offl=site&&!navigator.onLine&&DLM[m.id],th='<span class="cth">'+cover(m).replace(/ data-hi="[^"]*"/,'').replace(/ alt="[^"]*"/,' alt=""')+'</span>';
+  var offl=site&&!navigator.onLine&&DLM[m.id],cu=m.cover||IMG['c-'+m.id]||(LIVE[m.id]&&LIVE[m.id].cover)||'',cuS=cu?' style="--cu:url(\''+esc(String(cu).replace(/['"()\s\\]/g,function(c){return encodeURIComponent(c)}))+'\')"':'',th=cu?'<span class="cth"></span>':'<span class="cth">'+cover(m)+'</span>';
   var S0=SOC[m.id],cmc={};if(S0&&S0.c)S0.c.forEach(function(x){if(x.ch)cmc[x.ch]=(cmc[x.ch]||0)+1});
   function row(i){var on=dl.indexOf(m.id+'-'+i)>-1,mk=h&&h.ch==i,isr=rd.indexOf(i)>-1,v=m.cd&&m.cd[i],tm=v?chRel(v):'',nw=chNew(m,i);
     return '<li class="chx'+(isr?' rd':'')+(mk?' mk':'')+'" data-n="'+i+'"><button class="go" data-go="r-'+m.id+'-'+i+'" aria-label="الفصل '+N(i)+'">'+th+'<span class="ctx"><b>'+N(i)+'</b>'+(tm?'<small>'+esc(tm)+'</small>':'')+(mk?'<small class="bm">'+ic('bookmark')+'وقفت هنا</small>':'')+'</span>'+(nw?'<em class="cnew">جديد</em>':'')+'</button>'
@@ -998,8 +997,8 @@ function manga(id){
     :
      '<div class="chh"><h3>'+ic('library')+'الفصول المتاحة</h3><span class="chi"><button class="ib" data-act="chsearch" aria-label="بحث عن فصل">'+ic('search')+'</button><button class="ib" data-act="chsort" aria-label="ترتيب الفصول">'+ic('sort')+'</button></span></div>'
      +(CHSRCH?'<input id="chq" class="search" type="search" inputmode="numeric" placeholder="رقم الفصل…" autocomplete="off" style="margin:0 0 10px">':'')
-     +(site&&!m.loaded?empty('جاري تحميل الفصول…'):'')+'<ul class="chl">'+lis+'</ul>'+(site&&low>1?'<p style="text-align:center"><button class="btn alt" data-act="chmore" data-id="'+m.id+'">عرض فصول أقدم</button></p>':''))
-   +(function(){if((MTAB=='d'||!SOC[m.id])&&FB.on&&(!SOC[m.id]||Date.now()-(SOC[m.id].t||0)>60000))setTimeout(function(){socLoad(m.id)},0);return ''})()}
+     +(site&&!m.loaded?empty('جاري تحميل الفصول…'):'')+'<ul class="chl"'+cuS+'>'+lis+'</ul>'+(site&&low>1?'<p style="text-align:center"><button class="btn alt" data-act="chmore" data-id="'+m.id+'">عرض فصول أقدم</button></p>':''))
+   +(function(){if(MTAB=='d'&&FB.on&&(!SOC[m.id]||Date.now()-(SOC[m.id].t||0)>60000))setTimeout(function(){socLoad(m.id)},0);return ''})()}
 function reader(id,ch){
   var m=byId(id);if(!m||ch<1||ch>m.n)return topbar('غير موجود',true)+empty('الفصل ده مش موجود.');
   var rd=sg('read',{});rd[id]=rd[id]||[];if(rd[id].indexOf(ch)<0)rd[id].push(ch);ss('read',rd);
