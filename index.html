@@ -1,7 +1,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' data: blob: https: https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://www.google.com https://www.recaptcha.net; frame-src 'self' https://*.firebaseapp.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'; form-action 'self';">
 <title>Soul Manga</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<script>var APP_VER=2612051900;</script>
+<script>var APP_VER=2612052000;</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap">
 <style>
@@ -285,15 +285,8 @@ body.reading .rbar{padding:16px}
 .chbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--accent) 12%,transparent);font-weight:700}
 .chbar button{background:none;border:0;color:var(--accent);font:inherit;font-weight:800}
 .cchb{font-style:normal;font-size:11px;font-weight:800;margin-inline-start:6px;padding:1px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
-.set.pv{animation:pvin .5s cubic-bezier(.2,.8,.2,1) both}
-@keyframes pvin{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
-.pvr.pop{animation:pvpop .35s ease}.pvr.pop .sw2{animation:pvglow .6s ease-out}
-@keyframes pvpop{0%{transform:scale(1)}40%{transform:scale(.97)}100%{transform:scale(1)}}
-@keyframes pvglow{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 55%,transparent)}100%{box-shadow:0 0 0 14px transparent}}
-.pvr .sw2{transition:background-color .35s}.pvr:active .sw2 i{width:28px}.pvr .sw2 i{transition:transform .35s cubic-bezier(.2,.8,.2,1),width .2s}
-.pvs{font-style:normal;font-size:12px;font-weight:800;padding:2px 10px;border-radius:99px;background:var(--line);color:var(--muted);width:max-content;transition:background-color .35s,color .35s}
-.pvr[aria-pressed="true"] .pvs{background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--accent)}
-@media (prefers-reduced-motion:reduce){.rfc,.rfp,.rfbd,.set.pv,.pvr.pop,.pvr.pop .sw2{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){.rfc,.rfp,.rfbd{transition:none!important}}
+.pvr .sw2 i{transition:transform .28s cubic-bezier(.3,1.25,.5,1)}.pvr .sw2{transition:background-color .25s}
 </style>
 
 <div id="app" dir="rtl" lang="ar"></div>
@@ -1138,7 +1131,7 @@ var TABOF={account:'more',notifs:'more',site:'home',history:'more',downloads:'mo
 var nextHash='';
 V.login=function(){return loginView()};
 V.privacy=function(){var on=sg('hideadult',false);setTimeout(adultLoad,0);
-  return topbar('الخصوصية والأمان',true)+'<div class="set pv"><button class="r pvr" data-act="hideadult" aria-pressed="'+on+'"><span class="pvt"><b>تحذيرات المحتوى</b><em class="pvs">'+(on?'مفعّل':'متوقف')+'</em><small>إخفاء الأعمال +17 التي فيها عنف أو دماء أو مشاهد غير مناسبة للقصّر</small></span><span class="sw2"><i></i></span></button></div>'};
+  return topbar('الخصوصية والأمان',true)+'<div class="set"><button class="r pvr" data-act="hideadult" aria-pressed="'+on+'"><span class="pvt"><b>تحذيرات المحتوى</b><small>إخفاء الأعمال +17 التي فيها عنف أو دماء أو مشاهد غير مناسبة للقصّر</small></span><span class="sw2"><i></i></span></button></div>'};
 function route(){
   var r=(location.hash||'#home').slice(1),app=$('#app'),mm=r.match(/^m-(\d+)$/),rr=r.match(/^r-(\d+)-(\d+)$/),am=r.match(/^admin-edit-(\d+)$/),ap=r.match(/^admin-pages-(\d+)-(\d+)$/),tab=r;
   if(r=='more'){location.hash='home';return}
@@ -1281,7 +1274,7 @@ document.addEventListener('click',function(e){
   if(a=='rfclose'){var rf2=$('#rfab'),bd2=$('#rfbd');if(rf2){rf2.classList.remove('open');var c2=rf2.querySelector('.rfc');if(c2)c2.setAttribute('aria-expanded','false')}if(bd2)bd2.classList.remove('on');return}
   if(a=='chcm'){SOCCH=+d.n||0;MTAB='d';route();setTimeout(function(){var e1=$('#soc');if(e1)e1.scrollIntoView({behavior:'smooth',block:'start'})},140);return}
   if(a=='chall'){SOCCH=0;socPaint();return}
-  if(a=='hideadult'){var no=!sg('hideadult',false);ss('hideadult',no);if(no)adultLoad();el.setAttribute('aria-pressed',no);el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');var ps=el.querySelector('.pvs');if(ps)ps.textContent=no?'مفعّل':'متوقف';try{navigator.vibrate&&navigator.vibrate(10)}catch(e){}return}
+  if(a=='hideadult'){var no=!sg('hideadult',false);ss('hideadult',no);if(no)adultLoad();el.setAttribute('aria-pressed',no);toast(no?'تم إخفاء الأعمال +17':'تم إظهار الأعمال +17');return}
   if(a=='chsort'){CHSORT=CHSORT=='d'?'a':'d';route();return}
   if(a=='chsearch'){CHSRCH=!CHSRCH;route();setTimeout(function(){var q=$('#chq');if(q)q.focus()},60);return}
   if(a=='picreset'){var sp=me();if(!sp)return;ss('pic:'+sp.uid,'');if(FB.on)FB.db.collection('users').doc(sp.uid).set({pic:''},{merge:true})['catch'](function(){});toast('رجعت صورة جوجل');route();return}
