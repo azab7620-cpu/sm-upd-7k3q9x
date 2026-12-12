@@ -6,7 +6,7 @@
 <title>Soul Manga</title>
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23000'/%3E%3Ctext x='32' y='45' font-family='Georgia,serif' font-size='38' font-weight='700' text-anchor='middle' fill='%23d4af37'%3ES%3C/text%3E%3C/svg%3E">
-<script>var APP_VER=2612132214;</script>
+<script>var APP_VER=2612132215;</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap">
 <style>
@@ -255,10 +255,10 @@ body.slock{position:fixed;left:0;top:0;width:100%}
 @keyframes bump{0%{transform:scale(.7)}60%{transform:scale(1.15)}100%{transform:none}}
 #app.enter{animation:appIn var(--d3) var(--e-out) both}
 @keyframes navOut{from{opacity:1;transform:translate3d(0,0,0)}to{opacity:0;transform:translate3d(0,-6px,0)}}
-#app.leave{animation:navOut 85ms var(--e-in) both}
-#app.navin{animation:appIn 120ms var(--e-out)}
+#app.leave{animation:navOut 110ms var(--e-in) both}
+#app.navin{animation:appIn 180ms var(--e-out)}
 @keyframes swIn{from{opacity:0;transform:translate3d(0,8px,0)}to{opacity:1;transform:none}}
-.swin{animation:swIn 170ms var(--e-out)}
+.swin{animation:swIn 240ms var(--e-out)}
 .grid 
 .card{content-visibility:auto;contain-intrinsic-size:auto 250px}
 .list .item{content-visibility:auto;contain-intrinsic-size:auto 84px}
@@ -1447,15 +1447,15 @@ function navGo(){
     if(tok!==NAVT)return;
     app.classList.add('navin');
     var done=function(){if(tok===NAVT){app.classList.remove('navin');app.removeEventListener('animationend',done)}};
-    app.addEventListener('animationend',done);setTimeout(done,320)
-  },85);
-  setTimeout(function(){if(tok===NAVT&&!NAVP)app.classList.remove('leave')},200);
+    app.addEventListener('animationend',done);setTimeout(done,400)
+  },110);
+  setTimeout(function(){if(tok===NAVT&&!NAVP)app.classList.remove('leave')},240);
 }
 var SWT=0;
 function swIn(el){if(!el)return;var tok=++SWT;el.classList.remove('leave','navin','swin');if(redM())return;
   void el.offsetWidth;el.classList.add('swin');
   var done=function(){if(tok===SWT)el.classList.remove('swin')};
-  el.addEventListener('animationend',done,{once:true});setTimeout(done,260)}
+  el.addEventListener('animationend',done,{once:true});setTimeout(done,340)}
 function swRoute(){route();swIn($('#app'))}
 function route(){
   if(NAVP)navClear();
