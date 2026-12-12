@@ -6,7 +6,7 @@
 <title>Soul Manga</title>
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23000'/%3E%3Ctext x='32' y='45' font-family='Georgia,serif' font-size='38' font-weight='700' text-anchor='middle' fill='%23d4af37'%3ES%3C/text%3E%3C/svg%3E">
-<script>var APP_VER=2612132217;</script>
+<script>var APP_VER=2612132218;</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap">
 <style>
@@ -1557,9 +1557,9 @@ document.addEventListener('click',function(e){
   if(d.auth){authMode=d.auth;authMsg='';authOk=false;swRoute();return}
   if(d.go!==undefined){location.hash=d.go;return}
   if(d.back!==undefined){var h=location.hash;if(/^#r-(\d+)-/.test(h)||/^#admin-pages-(\d+)-/.test(h))location.hash='m-'+h.split('-')[h[1]=='r'?1:2];else if(/^#cm-\d+$/.test(h))location.hash='m-'+h.slice(4);else if(/^#m-/.test(h))location.hash='home';else if(h=='#admin-users'||h=='#admin-hidden'||h=='#admin-vip')location.hash='home';else if(/^#admin-/.test(h))location.hash='admin';else location.hash='home';return}
-  if(d.genre){genreSel=d.genre;swRoute();return}
-  if(d.mg){MG={sl:d.mg,ids:[],pg:0,busy:false,end:false,got:1};swRoute();mgMore();return}
-  if(d.ht){HT=d.ht;HLIM[HT]=30;swRoute();return}
+  if(d.genre){genreSel=d.genre;navGo();return}
+  if(d.mg){MG={sl:d.mg,ids:[],pg:0,busy:false,end:false,got:1};navGo();mgMore();return}
+  if(d.ht){HT=d.ht;HLIM[HT]=30;navGo();return}
   if(d.drawer!==undefined){openDrawer();return}
   if(d.dclose!==undefined){closeDrawer();return}
   if(d.dmode!==undefined){var nd=!isDark();if(nd){ss('tmode','dark');if(!(curPreset()[4]&&curPreset()[4].dark))ss('ptheme','sus')}else ss('tmode','light');applyPreset();el.setAttribute('aria-pressed',nd);var dv=document.querySelector('.drw .dri[data-dmode]');if(dv)dv.setAttribute('aria-pressed',nd);return}
@@ -1575,7 +1575,7 @@ document.addEventListener('click',function(e){
     FB.db.collection('vip').doc(d.k).set(nx).then(function(){VIPL[d.k]=nx;renderVip();toast('تم التفعيل')},function(){toast('تعذر الحفظ')});return}
   if(a=='vipoff'){if(!isAdmin())return;FB.db.collection('vip').doc(d.k)['delete']().then(function(){delete VIPL[d.k];renderVip();toast('تم الإلغاء')},function(){toast('تعذر الإلغاء')});return}
   if(a=='syn'){var sy=el.classList.toggle('open');el.setAttribute('aria-expanded',sy);return}
-  if(a=='mtab'){MTAB=d.t=='c'?'c':'d';swRoute();return}
+  if(a=='mtab'){MTAB=d.t=='c'?'c':'d';navGo();return}
   if(a=='needlogin'){needLogin();return}
   if(a=='fabt'){FABOPEN=!FABOPEN;var fb0=$('#fab');if(fb0)fb0.classList.toggle('open',FABOPEN);el.setAttribute('aria-expanded',FABOPEN);return}
   if(a=='rateopen'||a=='cmt'){if(needLogin())return;var go2=function(){if(a=='cmt'){var ci=$('#cin');if(ci){ci.scrollIntoView({block:'center'});ci.focus()}}else{var st=$('.stars');if(st)st.scrollIntoView({block:'center',behavior:'smooth'})}};
