@@ -1,7 +1,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' data: blob: https: https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://www.google.com https://www.recaptcha.net; frame-src 'self' https://*.firebaseapp.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'; form-action 'self';">
 <title>Soul Manga</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<script>var APP_VER=2612052900;</script>
+<script>var APP_VER=2612053000;</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap">
 <style>
@@ -365,6 +365,25 @@ body.hasbg .top{background:color-mix(in srgb,var(--bg) 88%,transparent)}
 .cm.vip p{color:inherit}.cm.vip .cav{background:var(--accent);color:var(--accent-fg)}
 /* ظلال أخف للزرار العايم */
 .rfc{box-shadow:0 2px 8px rgba(0,0,0,.35)}.rfp{box-shadow:0 2px 8px rgba(0,0,0,.3)}
+
+/* كلمة VIP بأجنحة */
+.vbd{position:relative;display:inline-block;margin:0 17px;padding:0 8px;border-radius:4px;background:var(--pc);color:#15120a;font-style:normal;font-weight:800;font-size:10.5px;letter-spacing:.4px;line-height:1.7;vertical-align:middle}
+.vbd::before,.vbd::after{content:"";position:absolute;top:50%;width:13px;height:10px;margin-top:-5px;background:var(--pc);-webkit-mask:var(--wing) center/contain no-repeat;mask:var(--wing) center/contain no-repeat}
+.vbd::before{left:-14px}.vbd::after{right:-14px;transform:scaleX(-1)}
+/* الأدمن: هالة طاقة متحركة (تتحرك بالشفافية والحركة بس عشان تفضل خفيفة) */
+.cm.adc{isolation:isolate;border-color:color-mix(in srgb,var(--au) 65%,var(--line))}
+.cm.adc::before,.cm.adc::after{content:"";position:absolute;inset:-3px;border-radius:18px;z-index:-1;pointer-events:none;will-change:transform,opacity}
+.cm.adc::before{background:radial-gradient(120% 95% at 50% 100%,var(--au),transparent 72%);filter:blur(10px);opacity:.4;animation:aur1 2.3s ease-in-out infinite}
+.cm.adc::after{background:radial-gradient(95% 80% at 50% 0%,color-mix(in srgb,var(--au) 65%,#fff),transparent 72%);filter:blur(12px);opacity:.22;animation:aur2 3.7s ease-in-out infinite}
+.cavw.aura::before{content:"";position:absolute;inset:-7px;border-radius:20px;background:radial-gradient(circle,var(--au),transparent 68%);filter:blur(6px);opacity:.5;z-index:-1;animation:aur1 2.3s ease-in-out infinite}
+@keyframes aur1{0%,100%{opacity:.3;transform:translateY(0) scale(1)}25%{opacity:.55;transform:translateY(-2px) scale(1.03)}55%{opacity:.35;transform:translateY(1px) scale(1.01)}80%{opacity:.6;transform:translateY(-3px) scale(1.045)}}
+@keyframes aur2{0%,100%{opacity:.15;transform:translateY(0) scale(1.02)}40%{opacity:.4;transform:translateY(-4px) scale(1.05)}70%{opacity:.2;transform:translateY(-1px) scale(1)}}
+/* VIP: نبض (حلقة بتتوسع وتختفي + الصورة بتنبض زي دقات القلب) */
+.cm.vip:not(.adc)::after{content:"";position:absolute;inset:0;border-radius:14px;border:1.5px solid var(--pc,var(--accent));pointer-events:none;animation:vson 2.6s ease-out infinite}
+.cm.vip:not(.adc) .cavw{animation:vbeat 2.6s ease-in-out infinite}
+@keyframes vson{0%{opacity:.7;transform:scale(1)}65%,100%{opacity:0;transform:scale(1.035,1.09)}}
+@keyframes vbeat{0%,60%,100%{transform:scale(1)}12%{transform:scale(1.07)}24%{transform:scale(1)}36%{transform:scale(1.05)}}
+@media (prefers-reduced-motion:reduce){.cm.adc::before,.cm.adc::after,.cavw.aura::before,.cm.vip::after,.cm.vip .cavw{animation:none!important}}
 </style>
 
 <div id="app" dir="rtl" lang="ar"></div>
@@ -958,10 +977,11 @@ function czSet(uid,k,v){var c=czGet(uid);c[k]=v;ss('cz:'+uid,c);if(FB.on){var o=
 function czApply(k,v){var s0=me();if(!s0||!(isAdmin()||isVip()))return;v=String(v||'');if(k=='fr'&&!okFr(v))return;if(k=='pc'&&!okPc(v))return;if(k=='au'&&!okAu(v))return;czSet(s0.uid,k,v);var y=window.scrollY;route();window.scrollTo(0,y)}
 function pcCol(id){for(var i=0;i<CZ_PC.length;i++)if(CZ_PC[i][0]==id)return CZ_PC[i][1];return CZ_PC[0][1]}
 function avFrame(inner,fr,au){if(au&&okAu(au))return '<span class="cavw aura" style="--au:'+au+'">'+inner+'</span>';if(fr&&okFr(fr))return '<span class="cavw fr-'+fr+'">'+inner+'</span>';return inner}
+function vipBadge(pcId){return '<i class="vbd" style="--pc:'+pcCol(pcId)+'">VIP</i>'}
 function namePlate(txt,pcId,adm,au){var col=adm?(okAu(au)?au:'#ff5252'):pcCol(pcId);return '<span class="vplate'+(adm?' admp':'')+'" style="--pc:'+col+'"><bdi>'+esc(txt)+'</bdi></span>'}
 function czHTML(s){var c=czGet(s.uid),adm=isAdmin(),vip=isVip();if(!adm&&!vip)return '';
   var av='<span class="cav">'+esc(String(s.name||'?').charAt(0).toUpperCase())+avImg(s.photo)+'</span>',au=okAu(c.au)?c.au:'#ff5252';
-  var h='<h3 class="czh">'+(adm?'ظهورك كأدمن في التعليقات':'ظهورك كـ VIP في التعليقات')+'</h3><div class="set cz"><div class="czpv"><span class="czav">'+(adm?avFrame(av,'',au):avFrame(av,c.fr,''))+'</span>'+(adm?namePlate('ادمن','',true,au):namePlate(s.name,c.pc,false))+'</div>';
+  var h='<h3 class="czh">'+(adm?'ظهورك كأدمن في التعليقات':'ظهورك كـ VIP في التعليقات')+'</h3><div class="set cz"><div class="czpv"><span class="czav">'+(adm?avFrame(av,'',au):avFrame(av,c.fr,''))+'</span>'+(adm?namePlate('ادمن','',true,au):namePlate(s.name,c.pc,false)+vipBadge(c.pc))+'</div>';
   if(adm){
     h+='<div class="czt">لون الهالة</div><div class="czs">'+CZ_AU.map(function(x){return '<button style="--c:'+x+'" class="'+(au.toLowerCase()==x?'on':'')+'" data-act="czau" data-v="'+x+'" aria-label="لون '+x+'" aria-pressed="'+(au.toLowerCase()==x)+'"></button>'}).join('')+'<label class="czcol">لون مخصص<input type="color" id="czcol" value="'+au+'"></label></div>'}
   else{
@@ -974,9 +994,10 @@ function cmHTML(x,S){S=S||{};var s=me(),nm=String(x.name||'مستخدم'),dt='';
   var body=o=='edit'?'<textarea class="cin" id="ced" maxlength="500">'+esc(x.text||'')+'</textarea><div class="acts"><button class="btn" data-act="csave" data-k="'+k+'">حفظ</button><button class="btn alt" data-act="cclose">إلغاء</button></div>':(x.sp&&!(S.rv&&S.rv[x.id])?'<p class="spw" data-act="spshow" data-k="'+k+'">تحذير: هذا النص يحتوي على حرق</p>':'<p>'+esc(x.text||'')+'</p>');
   var czc=own?czGet(s.uid):null,au=okAu(own?czc.au:x.au)?(own?czc.au:x.au):'#ff5252',frv=own?czc.fr:x.fr,pcv=own?czc.pc:x.pc,
    av='<span class="cav">'+esc(nm.charAt(0).toUpperCase())+avImg(own?s.photo:x.photo)+'</span>',
-   avw=x.adm?avFrame(av,'',au):(x.vip?avFrame(av,frv,''):av),
+   fv=avFrame(av,frv,''),
+   avw=x.adm?avFrame(av,'',au):(x.vip?(fv==av?'<span class="cavw">'+av+'</span>':fv):av),
    nmh=x.adm?namePlate('ادمن','',true,au):(x.vip?namePlate(nm,pcv,false):'<bdi>'+esc(nm)+'</bdi>');
-  return '<div class="cm'+(x.vip?' vip':'')+(x.adm?' adc':'')+'"'+(x.adm?' style="--au:'+au+'"':'')+' data-act="ctap" data-k="'+k+'"'+(mng?' data-mng="1"':'')+(own?' data-own="1"':'')+'>'+avw+'<div><b>'+nmh+'</b>'+(x.ch?'<i class="cchb">الفصل '+N(x.ch)+'</i>':'')+(x.sp?'<i class="cchb">حرق</i>':'')+'<small><bdi>'+esc(dt)+'</bdi>'+(x.ed?' · معدّل':'')+'</small>'+body
+  return '<div class="cm'+(x.vip?' vip':'')+(x.adm?' adc':'')+'"'+(x.adm?' style="--au:'+au+'"':(x.vip?' style="--pc:'+pcCol(pcv)+'"':''))+' data-act="ctap" data-k="'+k+'"'+(mng?' data-mng="1"':'')+(own?' data-own="1"':'')+'>'+avw+'<div><b>'+nmh+'</b>'+(x.vip&&!x.adm?vipBadge(pcv):'')+(x.ch?'<i class="cchb">الفصل '+N(x.ch)+'</i>':'')+(x.sp?'<i class="cchb">حرق</i>':'')+'<small><bdi>'+esc(dt)+'</bdi>'+(x.ed?' · معدّل':'')+'</small>'+body
    +(chips?'<div class="crx">'+chips+'</div>':'')
    +(o=='rx'?'<div class="cbar">'+RXE.map(function(e){return '<button data-act="react" data-k="'+k+'" data-e="'+e+'" class="'+(my==e?'on':'')+'">'+e+'</button>'}).join('')+'</div>':'')
    +(o=='menu'?'<div class="cbar">'+(own?'<button data-act="cedit" data-k="'+k+'" style="font-size:14px">تعديل</button>':'')+'<button data-act="cdelask" data-k="'+k+'" style="font-size:14px;color:var(--danger)">حذف</button><button data-act="cclose" style="font-size:14px">إلغاء</button></div>':'')
