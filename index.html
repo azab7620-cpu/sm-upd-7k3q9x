@@ -6,7 +6,7 @@
 <title>Soul Manga</title>
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23000'/%3E%3Ctext x='32' y='45' font-family='Georgia,serif' font-size='38' font-weight='700' text-anchor='middle' fill='%23d4af37'%3ES%3C/text%3E%3C/svg%3E">
-<script>var APP_VER=2612132210;</script>
+<script>var APP_VER=2612132212;</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap">
 <style>
@@ -19,6 +19,7 @@
 }
 *{box-sizing:border-box}
 html,body,button,a,.ib{touch-action:manipulation;-webkit-tap-highlight-color:rgba(255,255,255,.14)}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:15px;line-height:1.6;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
   padding-block:0 calc(var(--nav-h) + 12px)}
@@ -206,9 +207,10 @@ body.reading .rbar{padding:16px}
 .drw{display:flex;flex-direction:column;position:absolute;top:0;bottom:0;right:0;width:min(84vw,330px);background:var(--bg);overflow:hidden;padding:0;box-shadow:-8px 0 30px rgba(0,0,0,.35);transform:translateX(100%)}
 .dov.open .drw{transform:none}
 html.slock,body.slock{overflow:hidden!important;overscroll-behavior:none}
-body.slock{position:fixed;inset-inline:0;left:0;right:0;width:100%}
-.chmp{margin:14px 0 4px}.chm{width:44px;height:44px;margin:0 auto;color:var(--accent)}
-.chm svg{width:22px;height:22px}
+html.slock{background:var(--bg)}
+body.slock{position:fixed;left:0;top:0;width:100%}
+.chmp{display:flex;justify-content:center;margin:16px 0 8px}
+.chm{display:grid;place-items:center;width:56px;height:48px;margin:0;padding:0;background:none;border:0;cursor:pointer}
 .devs{flex:none;margin:6px 12px calc(10px + env(safe-area-inset-bottom,0px))}.devt{display:flex;align-items:center;gap:8px;width:100%;background:var(--surface);border:1px solid var(--line);color:var(--accent);font:inherit;font-size:13px;font-weight:700;border-radius:99px;padding:8px 16px;cursor:pointer}.devt span{flex:1;text-align:start}.devt .cv{display:flex;transition:transform .2s}.devt[aria-expanded=true] .cv{transform:rotate(180deg)}.devt svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2}.devp{margin-top:6px;display:flex;flex-direction:column;gap:6px}.devp[hidden]{display:none}.dev{display:flex;align-items:center;gap:8px;margin:auto 12px 0;padding:5px 8px 5px 12px;border-radius:99px;margin:0!important;text-decoration:none;color:var(--fg);background:color-mix(in srgb,var(--accent) 14%,var(--surface));border:1px solid color-mix(in srgb,var(--accent) 45%,transparent)}
 .dtiles{display:flex;gap:10px;margin:18px 12px 6px}.dtile{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px;border-radius:14px;background:var(--surface);border:1px solid var(--line);color:var(--fg);text-decoration:none;font-size:13px;font-weight:700}.dtile svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linejoin:round;color:var(--accent)}.dtile.vip{border-color:var(--accent);background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 22%,transparent),color-mix(in srgb,var(--accent) 6%,transparent));color:var(--accent-2)}.dtile.vip svg{color:var(--accent-2);fill:color-mix(in srgb,var(--accent) 25%,transparent)}
 .vip-h{text-align:center;padding:18px 0 8px}.vip-h .vc{width:72px;height:72px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(160deg,var(--accent-2),var(--accent-3));color:var(--accent-fg)}.vip-h .vc svg{width:38px;height:38px;stroke:currentColor;fill:rgba(26,20,5,.2);stroke-width:2;stroke-linejoin:round}.vip-h h2{margin:0 0 6px;justify-content:center;text-align:center;font-size:22px}.vip-h p{margin:0;color:var(--muted)}
@@ -1006,9 +1008,13 @@ function drawerHTML(){var s=me(),h=location.hash||'#home',ub=unreadCount();
    +DEVS.map(function(d){return '<a class="dev" href="#" data-wa="'+d.phone+'"><span class="dlogo">'+(d.img?'<img src="'+d.img+'" alt="">':esc(d.name.charAt(0)))+'</span><span class="dtx"><b>'+d.role+' '+esc(d.name)+'</b><small class="drole" dir="ltr">'+d.rl+'</small><small dir="ltr">'+esc(d.phone)+'</small></span>'+ic('wa')+'</a>'}).join('')+'</div></div>'}
 var SLK=0,SLOCK=false;
 function lockScroll(){if(SLOCK)return;SLOCK=true;SLK=window.pageYOffset||document.documentElement.scrollTop||0;
-  document.documentElement.classList.add('slock');document.body.style.top=(-SLK)+'px';document.body.classList.add('slock')}
+  var b=document.body,w=b.getBoundingClientRect().width||b.clientWidth||0;
+  if(w)b.style.width=w+'px';
+  b.style.top=(-SLK)+'px';
+  document.documentElement.classList.add('slock');b.classList.add('slock')}
 function unlockScroll(){if(!SLOCK)return;SLOCK=false;
-  document.documentElement.classList.remove('slock');document.body.classList.remove('slock');document.body.style.top='';
+  document.documentElement.classList.remove('slock');document.body.classList.remove('slock');
+  document.body.style.width='';document.body.style.top='';
   try{window.scrollTo(0,SLK)}catch(e){}}
 function openDrawer(){if($('#dov'))return;var o=document.createElement('div');o.id='dov';o.className='dov';
   o.innerHTML='<div class="dscrim" data-dclose></div><aside class="drw" role="dialog" aria-modal="true" aria-label="القائمة">'+drawerHTML()+'</aside>';
@@ -1241,7 +1247,7 @@ function manga(id){
     :
      '<div class="chh"><h3>'+ic('library')+'الفصول المتاحة</h3><span class="chi"><button class="ib" data-act="chsearch" aria-label="بحث عن فصل">'+ic('search')+'</button><button class="ib" data-act="chsort" aria-label="ترتيب الفصول">'+ic('sort')+'</button></span></div>'
      +(CHSRCH?'<input id="chq" class="search" type="search" inputmode="numeric" placeholder="رقم الفصل…" autocomplete="off" style="margin:0 0 10px">':'')
-     +(site&&!m.loaded?empty('جاري تحميل الفصول…'):'')+'<ul class="chl"'+cuS+'>'+lis+'</ul>'+(site&&low>1?'<p class="chmp"><button class="ib chm" data-act="chmore" data-id="'+m.id+'" aria-label="عرض فصول أقدم" title="عرض فصول أقدم">'+ic('reload')+'</button></p>':''))
+     +(site&&!m.loaded?empty('جاري تحميل الفصول…'):'')+'<ul class="chl"'+cuS+'>'+lis+'</ul>'+(site&&low>1?'<p class="chmp"><button class="chm" data-act="chmore" data-id="'+m.id+'" aria-label="عرض فصول أقدم" title="عرض فصول أقدم"><i class="spinr"></i></button></p>':''))
    +(function(){if(MTAB=='d'&&FB.on&&(!SOC[m.id]||Date.now()-(SOC[m.id].t||0)>60000))setTimeout(function(){socLoad(m.id)},0);return ''})()}
 function reader(id,ch){
   var m=byIdOr(id);if(!m||ch<1||ch>m.n)return topbar('غير موجود',true)+empty('الفصل ده مش موجود.');
