@@ -6,7 +6,7 @@
 <title>Soul Manga</title>
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23000'/%3E%3Ctext x='32' y='45' font-family='Georgia,serif' font-size='38' font-weight='700' text-anchor='middle' fill='%23d4af37'%3ES%3C/text%3E%3C/svg%3E">
-<script>var APP_VER=2612132212;</script>
+<script>var APP_VER=2612132213;</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap">
 <style>
@@ -70,7 +70,7 @@ h2 a{font-size:13px;font-weight:600;color:var(--accent);text-decoration:none}
 .btn.armed{position:relative;overflow:hidden;min-width:5.9em;background:color-mix(in srgb,var(--danger) 16%,var(--surface));color:var(--danger);border:1px solid color-mix(in srgb,var(--danger) 52%,transparent)}
 .btn.armed .armb{position:absolute;inset:auto 0 0 0;height:2px;background:var(--danger);transform-origin:left center;animation-name:armRun;animation-timing-function:linear;animation-fill-mode:forwards}
 @keyframes armRun{from{transform:scaleX(1)}to{transform:scaleX(0)}}
-@media (prefers-reduced-motion:reduce){.btn,.ib,.chip,.btn.alt{transition-duration:1ms!important}.btn:active,.ib:active,.chip:active{transform:none}#app.enter{animation:none}.toast{animation:none}}
+@media (prefers-reduced-motion:reduce){.btn,.ib,.chip,.btn.alt{transition-duration:1ms!important}.btn:active,.ib:active,.chip:active{transform:none}#app.enter{animation:none}#app.leave,#app.navin{animation:none!important}.toast{animation:none}}
 .btn{background:var(--accent);color:var(--accent-fg);border:0;border-radius:12px;padding:10px 18px;font-weight:800}
 .btn.alt{background:var(--surface);color:var(--fg);border:1px solid var(--line)}
 .btn[disabled]{opacity:.5}
@@ -254,6 +254,9 @@ body.slock{position:fixed;left:0;top:0;width:100%}
 @keyframes pin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes bump{0%{transform:scale(.7)}60%{transform:scale(1.15)}100%{transform:none}}
 #app.enter{animation:appIn var(--d3) var(--e-out) both}
+@keyframes navOut{from{opacity:1;transform:translate3d(0,0,0)}to{opacity:0;transform:translate3d(0,-6px,0)}}
+#app.leave{animation:navOut 85ms var(--e-in) both}
+#app.navin{animation:appIn 120ms var(--e-out) both}
 .grid 
 .card{content-visibility:auto;contain-intrinsic-size:auto 250px}
 .list .item{content-visibility:auto;contain-intrinsic-size:auto 84px}
@@ -1427,7 +1430,27 @@ V.privacy=function(){var on=sg('hideadult',false),anon=sg('anon',false),nohist=s
      +(isAdmin()?'<div class="r"><span>تسجيل الدخول بجوجل</span>'+(hasGoogleLink()?'<span class="badge">مربوط ✓</span>':'<button class="btn alt" data-act="linkg">ربط جوجل</button>')+'</div>':'')
      +(s?row('تسجيل الخروج','logout','خروج'):'')
    +'</div>'};
+var NAVP=0,NAVT=0,NAVX=0;
+function redM(){try{return !!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)}catch(e){return false}}
+function navClear(){var a=$('#app');if(a)a.classList.remove('leave','navin');if(NAVP){clearTimeout(NAVP);NAVP=0}NAVT++}
+function navGo(){
+  var app=$('#app');
+  if(!app||redM()){route();return}
+  navClear();var tok=NAVT;
+  app.classList.add('leave');
+  NAVP=setTimeout(function(){NAVP=0;
+    if(tok!==NAVT)return;
+    app.classList.remove('leave');
+    NAVX=1;try{route()}finally{NAVX=0}
+    if(tok!==NAVT)return;
+    app.classList.add('navin');
+    var done=function(){if(tok===NAVT){app.classList.remove('navin');app.removeEventListener('animationend',done)}};
+    app.addEventListener('animationend',done);setTimeout(done,320)
+  },85);
+  setTimeout(function(){if(tok===NAVT&&!NAVP)app.classList.remove('leave')},200);
+}
 function route(){
+  if(NAVP)navClear();
   var r=(location.hash||'#home').slice(1),app=$('#app'),mm=r.match(/^m-(\d+)$/),rr=r.match(/^r-(\d+)-(\d+)$/),am=r.match(/^admin-edit-(\d+)$/),ap=r.match(/^admin-pages-(\d+)-(\d+)$/),cp=r.match(/^cm-(\d+)$/),tab=r;
   if(r=='more'){location.hash='home';return}
   if(r=='login'&&me()){location.hash='home';return}
@@ -1441,7 +1464,7 @@ function route(){
   else if(mm){app.innerHTML=manga(+mm[1]);var sm0=byId(+mm[1]);if(sm0&&sm0.slug)siteDetail(sm0);tab='home';window.scrollTo(0,0);var mkd=$('.ch.mark,.chx.mk');if(mkd)mkd.scrollIntoView({block:'center'})}
   else{if(!V[r]&&r!='admin-new'){r='home'}app.innerHTML=r=='admin-new'?adminForm(0):V[r]();tab=TABOF[r]||r;if(r=='search')initSearch()}
   if(!isAdmin()||FB.on)[].forEach.call(document.querySelectorAll('.adm'),function(e){e.remove()});
-  if(LASTR!=location.hash){app.classList.remove('enter');void app.offsetWidth;app.classList.add('enter')}LASTR=location.hash;
+  if(LASTR!=location.hash&&!NAVX){app.classList.remove('enter');void app.offsetWidth;app.classList.add('enter')}LASTR=location.hash;
 }
 var LASTR='';
 function nrm(x){return String(x||'').toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي')
@@ -1643,7 +1666,7 @@ document.addEventListener('click',function(e){
   if(a=='saveapi'){ss('api',$('#api').value.trim());loadApi(true)}
   if(a=='wipe'){if(!armBtn(el))return;{['favs','hist','read','dl','name','theme','mode','api'].forEach(function(k){ss(k,k=='favs'||k=='dl'?[]:k=='hist'||k=='read'?{}:'')});setTheme('auto');ss('cat',null);ss('users',{});idbClear();IMG={};M=SAMPLE.slice();toast('اتمسحت البيانات');route()}}
 });
-addEventListener('hashchange',function(e){closeDrawer();try{var n=/^#m-(\d+)$/.exec(location.hash),o=/#r-(\d+)-/.exec(e.oldURL||'');if(n&&!(o&&o[1]==n[1])){MTAB='d';RATEOPEN=false;FABOPEN=false}}catch(x){}route()});
+addEventListener('hashchange',function(e){closeDrawer();try{var n=/^#m-(\d+)$/.exec(location.hash),o=/#r-(\d+)-/.exec(e.oldURL||'');if(n&&!(o&&o[1]==n[1])){MTAB='d';RATEOPEN=false;FABOPEN=false}}catch(x){}navGo()});
 
 addEventListener('click',function(e){if(e.target.closest&&e.target.closest('.drw a[href],.drw [data-act]'))closeDrawer()});
 /* زر الرجوع في الأندرويد: يرجّع خطوة جوه التطبيق، ويقفل التطبيق من الرئيسية بس */
