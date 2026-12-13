@@ -6,7 +6,7 @@
 <title>Soul Manga</title>
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23000'/%3E%3Ctext x='32' y='45' font-family='Georgia,serif' font-size='38' font-weight='700' text-anchor='middle' fill='%23d4af37'%3ES%3C/text%3E%3C/svg%3E">
-<script>var APP_VER=2612132218;</script>
+<script>var APP_VER=2612132219;</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap">
 <style>
@@ -492,11 +492,12 @@ function FB_INIT(){try{if(typeof FIREBASE_CONFIG!=='undefined'&&FIREBASE_CONFIG.
 }}catch(e){FB.on=false;FB.broken=true}}
 function clean(m){var o={};Object.keys(m).forEach(function(k){if(k!='cover'&&k!='pages')o[k]=m[k]});if(m._n0!==undefined)o.n=m._n0;return o}
 function sj(m){var o=clean(m);return JSON.stringify(o,Object.keys(o).sort())}
-function fbLoadCat(){return FB.db.collection('mangas').get().then(function(s){var a=[];FB.snap={};
+function fbLoadCat(){return FB.db.collection('mangas').get().then(function(s){var a=[];FB.snap={};FB.loaded=1;
   s.forEach(function(d){var m=d.data();m.id=+m.id||+d.id;a.push(m);FB.snap[m.id]=sj(m)});a.sort(function(x,y){return x.id-y.id});M=a})}
 function fbSyncCat(){var cur={},b=FB.db.batch(),n=0;M.forEach(function(m){cur[m.id]=sj(m)});
   M.forEach(function(m){if(FB.snap[m.id]!==cur[m.id]){b.set(FB.db.collection('mangas').doc(String(m.id)),clean(m));n++}});
-  Object.keys(FB.snap).forEach(function(id){if(!(id in cur)){b['delete'](FB.db.collection('mangas').doc(id));n++}});
+  /* الحذف من السيرفر بس لو الكتالوج اتقرأ من السيرفر في الجلسة دي، ومش لو القايمة المحلية فاضية */
+  if(FB.loaded&&M.length)Object.keys(FB.snap).forEach(function(id){if(!(id in cur)){b['delete'](FB.db.collection('mangas').doc(id));n++}});
   if(!n)return Promise.resolve();
   return b.commit().then(function(){FB.snap=cur},function(){toast('تعذر الحفظ على السيرفر. اتأكد إنك أدمن ومتصل');fbLoadCat().then(route)})}
 function fbDelPages(key){var cr=FB.db.collection('chapters').doc(key);
@@ -1618,9 +1619,14 @@ document.addEventListener('click',function(e){
   if(a=='pwreset'){var sp0=me(),ei=sp0&&sp0.email;if(!ei){toast('سجّل دخولك الأول');return}if(!FB.on){toast('استرجاع كلمة السر محتاج ربط الحسابات');return}
     FB.auth.sendPasswordResetEmail(ei).then(function(){toast('اتبعتلك رابط تغيير كلمة السر على إيميلك')},function(e){toast(fbErr(e))});return}
   if(a=='wipeall'){if(!armBtn(el))return;
+    /* جهازك بس: مفاتيح محلية + التحميلات + الكاش. مفيش أي طلب للسيرفر ومفيش أي مسح للكتالوج المشترك */
     ['favs','hist','read','dl','dlm','notifs','favm','favn','vc','vcs','blk','cz:'+((me()||{}).uid||''),'adsl','hid'].forEach(function(k){try{localStorage.removeItem('s3:'+k)}catch(e){}});
     idbClear().catch(function(){});if('caches' in window)caches.delete('sm-off').catch(function(){});
-    IMG={};HID={};SOC={};DLM={};toast('اتمسحت بياناتك من الجهاز');route();return}
+    IMG={};HID={};SOC={};DLM={};toast('اتمسحت بياناتك من الجهاز. بنجيب القايمة من جديد…');
+    var back=function(){route()};
+    if(FB.on){FB.loaded=0;fbLoadCat().then(back,back)}else back();
+    if(isNative()){try{mlHome()}catch(e){}}
+    return}
   if(a=='rdretry'){var rt=/^#r-(\d+)-(\d+)$/.exec(location.hash);if(rt)loadPages(+rt[1],+rt[2]);return}
   if(a=='godl'){HT='dl';location.hash='home';return}
   if(a=='hideadult'){var no=!sg('hideadult',false);ss('hideadult',no);if(no){ADLOAD=0;ss('adt',0);adultLoad()}el.setAttribute('aria-pressed',no);toast(no?'تم إخفاء الأعمال +18. القائمة بتتجهز وهتكمل لوحدها':'تم إظهار الأعمال +18');return}
@@ -1629,7 +1635,7 @@ document.addEventListener('click',function(e){
   if(a=='picreset'){var sp=me();if(!sp)return;ss('pic:'+sp.uid,'');if(FB.on)FB.db.collection('users').doc(sp.uid).set({pic:''},{merge:true})['catch'](function(){});toast('رجعت صورة جوجل');route();return}
   if(a=='logout'){if(FB.on)FB.auth.signOut();ss('session',null);ss('vipc',null);authMode='in';location.hash='home';route();return}
   if(/^(addch|delch|delm|wipe|saveapi|savepages|delpages|deluser|seed)$/.test(a)&&!isAdmin()){toast('للأدمن فقط');return}
-  if(a=='seed'){M=SAMPLE.map(function(x){return Object.assign({},x)});ss('cat',M);toast('اتضافت الأعمال التجريبية');route();return}
+  if(a=='seed'){var sd=0;SAMPLE.forEach(function(x){if(!byId(x.id)){M.push(Object.assign({},x));sd++}});ss('cat',M);toast(sd?'اتضافت '+sd+' أعمال تجريبية':'الأعمال التجريبية موجودة بالفعل');route();return}
   if(a=='savepages'){var fs=[].slice.call($('#pf').files);if(!fs.length){toast('اختار صور الأول');return}
     fs.sort(function(x,y){return x.name.localeCompare(y.name,undefined,{numeric:true})});el.disabled=true;toast('جاري المعالجة…');
     Promise.all(fs.map(function(f){return procImg(f,1000)})).then(function(u){return idbSet('p-'+d.id+'-'+d.ch,u).then(function(){toast('اترفع '+N(u.length)+' صفحة');location.hash='m-'+d.id})}).catch(function(){el.disabled=false;toast('تعذر الرفع. اتأكد إنك أدمن ومتصل وإن الصور سليمة')});return}
@@ -1675,7 +1681,7 @@ document.addEventListener('click',function(e){
      var kk=sg('dl',[]).slice();Promise.all(kk.map(function(k){var q=String(k).split('-');return offDelCh(+q[0],+q[1])})).then(function(){
        ss('dl',[]);DLM={};ss('dlm',{});toast('اتمسحت الفصول المحمّلة');route()});return}
   if(a=='saveapi'){ss('api',$('#api').value.trim());loadApi(true)}
-  if(a=='wipe'){if(!armBtn(el))return;{['favs','hist','read','dl','name','theme','mode','api'].forEach(function(k){ss(k,k=='favs'||k=='dl'?[]:k=='hist'||k=='read'?{}:'')});setTheme('auto');ss('cat',null);ss('users',{});idbClear();IMG={};M=SAMPLE.slice();toast('اتمسحت البيانات');route()}}
+  if(a=='wipe'){if(!armBtn(el))return;{['favs','hist','read','dl','name','theme','mode','api'].forEach(function(k){ss(k,k=='favs'||k=='dl'?[]:k=='hist'||k=='read'?{}:'')});setTheme('auto');ss('cat',null);ss('users',{});idbClear();IMG={};M=SAMPLE.slice();FB.loaded=0;toast('اتمسحت البيانات');if(FB.on){fbLoadCat().then(route,route)}route()}}
 });
 addEventListener('hashchange',function(e){closeDrawer();try{var n=/^#m-(\d+)$/.exec(location.hash),o=/#r-(\d+)-/.exec(e.oldURL||'');if(n&&!(o&&o[1]==n[1])){MTAB='d';RATEOPEN=false;FABOPEN=false}}catch(x){}navGo()});
 
