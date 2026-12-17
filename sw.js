@@ -1,5 +1,5 @@
 /* Soul Manga — offline shell (بيخلي التطبيق يفتح من غير نت) */
-var VER = 'sm-v19';
+var VER = 'sm-v27';
 var SHELL = ['./', './index.html', './version.json', './firebase-config.js',
   './vendor/firebase-app-compat.js', './vendor/firebase-auth-compat.js',
   './vendor/firebase-firestore-compat.js', './vendor/firebase-app-check-compat.js'];
